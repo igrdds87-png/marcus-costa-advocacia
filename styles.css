@@ -1,0 +1,1265 @@
+/* ==========================================================================
+   MARCUS COSTA — ADVOCACIA CRIMINAL ESPECIALIZADA
+   Estética Editorial Minimalista (100vh Desktop)
+   ========================================================================== */
+
+:root {
+  /* Capa / Hero (Azul Marinho Profundo Fixo) */
+  --navy: #0F1D32;
+  --navy-deep: #0B1626;
+  --hero-text: #FFFFFF;
+  --hero-muted: rgba(255, 255, 255, 0.72);
+  --hero-silver: #B8C4D4;
+  --hero-line: rgba(255, 255, 255, 0.22);
+
+  /* Tema Claro (Demais Telas) */
+  --bg: #F8F7F4;
+  --surface: #F0EEEA;
+  --text: #1A1C20;
+  --text-muted: #5C616B;
+  --hairline: rgba(26, 28, 32, 0.11);
+  --pill-bg: #0F1D32;
+  --pill-text: #F8F7F4;
+  --pill-hover-bg: #1A2D49;
+  --pill-outline-border: rgba(26, 28, 32, 0.28);
+  --pill-outline-hover-bg: #1A1C20;
+  --pill-outline-hover-text: #F8F7F4;
+
+  /* Tipografia */
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Dimensões e Transições */
+  --header-h: 82px;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-screen: 0.65s var(--ease-editorial);
+}
+
+/* Tema Escuro Automático (Demais Telas) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121316;
+    --surface: #1A1C20;
+    --text: #F2F1EE;
+    --text-muted: #9FA4AE;
+    --hairline: rgba(242, 241, 238, 0.11);
+    --pill-bg: #F2F1EE;
+    --pill-text: #121316;
+    --pill-hover-bg: #DCDAD4;
+    --pill-outline-border: rgba(242, 241, 238, 0.28);
+    --pill-outline-hover-bg: #F2F1EE;
+    --pill-outline-hover-text: #121316;
+  }
+}
+
+/* Reset Limpo */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  background-color: var(--navy);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+button, a {
+  font-family: inherit;
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+button:focus-visible, a:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* ==========================================================================
+   TELA DE CARREGAMENTO PERSONALIZADA (~1.5s)
+   ========================================================================== */
+
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background-color: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.6s var(--ease-editorial), visibility 0.6s var(--ease-editorial);
+}
+
+.preloader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.preloader-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.preloader-name {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  letter-spacing: 0.42em;
+  padding-left: 0.42em;
+  color: var(--hero-text);
+  opacity: 0;
+  transform: translateY(6px);
+  animation: preloaderFade 0.85s var(--ease-editorial) 0.1s forwards;
+}
+
+.preloader-line {
+  width: 120px;
+  height: 1px;
+  background-color: var(--hero-silver);
+  opacity: 0.55;
+  transform: scaleX(0);
+  transform-origin: center;
+  animation: preloaderLine 0.9s var(--ease-editorial) 0.35s forwards;
+}
+
+@keyframes preloaderFade {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes preloaderLine {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ==========================================================================
+   MENU SUPERIOR FIXO
+   ========================================================================== */
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-h);
+  z-index: 100;
+  transition: color 0.45s var(--ease-editorial);
+}
+
+.header-inner {
+  width: 100%;
+  height: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 clamp(24px, 4.5vw, 64px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Adaptação de cor do menu conforme tela ativa */
+body[data-active="inicio"] .site-header {
+  color: var(--hero-text);
+}
+
+body:not([data-active="inicio"]) .site-header {
+  color: var(--text);
+}
+
+.brand-name {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.05rem, 1.3vw, 1.25rem);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  padding: 4px 0;
+  transition: opacity 0.3s ease;
+}
+
+.brand-name:hover {
+  opacity: 0.72;
+}
+
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.nav-link {
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.66;
+  padding: 6px 2px;
+  position: relative;
+  transition: opacity 0.3s ease;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.35s var(--ease-editorial);
+}
+
+.nav-link:hover,
+.nav-link.is-current {
+  opacity: 1;
+}
+
+.nav-link.is-current::after {
+  transform: scaleX(1);
+}
+
+.nav-dot {
+  font-size: 0.85rem;
+  opacity: 0.35;
+  user-select: none;
+}
+
+.nav-pill {
+  margin-left: 12px;
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 10px 22px;
+  border-radius: 9999px;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.25s ease;
+}
+
+/* Estilo do botão Plantão 24h no menu quando na Capa */
+body[data-active="inicio"] .nav-pill {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--hero-text);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+}
+
+body[data-active="inicio"] .nav-pill:hover {
+  background-color: var(--hero-text);
+  color: var(--navy);
+  border-color: var(--hero-text);
+}
+
+/* Estilo do botão Plantão 24h no menu nas Demais Telas */
+body:not([data-active="inicio"]) .nav-pill {
+  background-color: var(--pill-bg);
+  color: var(--pill-text);
+  border: 1px solid transparent;
+}
+
+body:not([data-active="inicio"]) .nav-pill:hover {
+  background-color: var(--pill-hover-bg);
+}
+
+body[data-active="plantao"] .nav-pill {
+  opacity: 0.85;
+}
+
+/* Botão Hamburger Mobile */
+.mobile-menu-btn {
+  display: none;
+  width: 36px;
+  height: 36px;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 7px;
+  position: relative;
+  z-index: 120;
+}
+
+.hamburger-line {
+  display: block;
+  width: 24px;
+  height: 1px;
+  background-color: currentColor;
+  transition: transform 0.35s var(--ease-editorial), opacity 0.25s ease;
+}
+
+.mobile-menu-btn.is-open .hamburger-line:first-child {
+  transform: translateY(4px) rotate(45deg);
+}
+
+.mobile-menu-btn.is-open .hamburger-line:last-child {
+  transform: translateY(-4px) rotate(-45deg);
+}
+
+/* Gaveta Mobile */
+.mobile-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background-color: var(--navy);
+  color: var(--hero-text);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s var(--ease-editorial), visibility 0.4s var(--ease-editorial);
+}
+
+.mobile-drawer.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.mobile-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.mobile-nav-link {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  opacity: 0.78;
+  transition: opacity 0.25s ease;
+}
+
+.mobile-nav-link:hover,
+.mobile-nav-link.is-current {
+  opacity: 1;
+}
+
+.mobile-nav-pill {
+  margin-top: 12px;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 13px 30px;
+  border-radius: 9999px;
+  background-color: #F8F7F4;
+  color: var(--navy);
+}
+
+.mobile-drawer-footer {
+  position: absolute;
+  bottom: 32px;
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  color: var(--hero-silver);
+  opacity: 0.7;
+}
+
+/* ==========================================================================
+   PALCO PRINCIPAL (100VH SEM ROLAGEM NO DESKTOP)
+   ========================================================================== */
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding-top: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg);
+  color: var(--text);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition:
+    opacity var(--transition-screen),
+    transform var(--transition-screen),
+    visibility 0s linear 0.65s;
+}
+
+.screen.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+  z-index: 2;
+  transition:
+    opacity var(--transition-screen),
+    transform var(--transition-screen),
+    visibility 0s linear 0s;
+}
+
+.screen-container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 clamp(24px, 5vw, 64px);
+}
+
+/* ==========================================================================
+   TIPOGRAFIA E BOTÕES REUTILIZÁVEIS
+   ========================================================================== */
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.eyebrow--light {
+  color: var(--hero-silver);
+}
+
+.display-title {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: clamp(2.4rem, 4.4vw, 4.15rem);
+  line-height: 1.08;
+  letter-spacing: 0.03em;
+  margin-bottom: 26px;
+}
+
+.display-title--light {
+  color: var(--hero-text);
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: clamp(2rem, 3.3vw, 3.25rem);
+  line-height: 1.12;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  margin-bottom: 26px;
+}
+
+.lead-text {
+  font-size: clamp(0.95rem, 1.1vw, 1.06rem);
+  line-height: 1.78;
+  font-weight: 300;
+  max-width: 500px;
+}
+
+.lead-text--light {
+  color: var(--hero-muted);
+}
+
+.body-text {
+  font-size: clamp(0.95rem, 1.05vw, 1.04rem);
+  line-height: 1.85;
+  font-weight: 300;
+  color: var(--text-muted);
+  max-width: 540px;
+}
+
+.action-row {
+  margin-top: 38px;
+}
+
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  font-size: 0.74rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 16px 34px;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.3s var(--ease-editorial);
+}
+
+.btn-pill:hover {
+  transform: translateY(-1px);
+}
+
+.btn-pill--hero {
+  background-color: #F8F7F4;
+  color: var(--navy);
+}
+
+.btn-pill--hero:hover {
+  background-color: #E4E7EC;
+}
+
+.btn-pill--solid {
+  background-color: var(--pill-bg);
+  color: var(--pill-text);
+}
+
+.btn-pill--solid:hover {
+  background-color: var(--pill-hover-bg);
+}
+
+/* ==========================================================================
+   1. TELA INICIAL (CAPA)
+   ========================================================================== */
+
+.screen--inicio {
+  background-color: var(--navy);
+  color: var(--hero-text);
+}
+
+.inicio-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: clamp(36px, 6vw, 96px);
+}
+
+.inicio-media {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.hero-portrait-frame {
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 4 / 5;
+  max-height: calc(100vh - var(--header-h) - 88px);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 28px 64px rgba(4, 10, 20, 0.38);
+}
+
+.hero-portrait-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 74%, rgba(15, 29, 50, 0.32) 100%);
+  pointer-events: none;
+}
+
+.hero-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* ==========================================================================
+   2. TELA SOBRE
+   ========================================================================== */
+
+.sobre-grid {
+  display: grid;
+  grid-template-columns: 0.86fr 1.14fr;
+  align-items: center;
+  gap: clamp(40px, 6.5vw, 104px);
+}
+
+.sobre-media {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.editorial-photo-frame {
+  width: 100%;
+  max-width: 410px;
+  aspect-ratio: 4 / 5;
+  max-height: calc(100vh - var(--header-h) - 104px);
+  overflow: hidden;
+  border-radius: 3px;
+  background-color: var(--surface);
+}
+
+/* Recorte fechado focado na parte superior/rosto + P&B editorial suave */
+.editorial-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 24%;
+  transform: scale(1.65);
+  transform-origin: 50% 26%;
+  filter: grayscale(100%) contrast(1.06) brightness(0.98);
+}
+
+.highlights-strip {
+  margin-top: 44px;
+  padding-top: 28px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 40px);
+}
+
+.highlight-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.highlight-value {
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 1.6vw, 1.55rem);
+  font-weight: 400;
+  color: var(--text);
+  letter-spacing: 0.02em;
+}
+
+.highlight-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.highlight-sep {
+  width: 1px;
+  height: 30px;
+  background-color: var(--hairline);
+}
+
+/* ==========================================================================
+   3. TELA ATUAÇÃO (GRADE 2x2 MINIMALISTA)
+   ========================================================================== */
+
+.atuacao-wrap {
+  max-width: 1080px;
+}
+
+.atuacao-header {
+  margin-bottom: clamp(28px, 4.5vh, 52px);
+}
+
+.atuacao-header .section-title {
+  margin-bottom: 0;
+}
+
+.practice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.practice-item {
+  padding: clamp(24px, 3.6vh, 40px) clamp(20px, 3.5vw, 48px);
+  border-top: 1px solid var(--hairline);
+}
+
+.practice-item:nth-child(odd) {
+  padding-left: 0;
+  border-right: 1px solid var(--hairline);
+}
+
+.practice-item:nth-child(even) {
+  padding-right: 0;
+}
+
+.practice-index {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  letter-spacing: 0.14em;
+  margin-bottom: 12px;
+  opacity: 0.75;
+}
+
+.practice-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.4rem, 1.9vw, 1.75rem);
+  line-height: 1.25;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.practice-desc {
+  font-size: 0.94rem;
+  line-height: 1.75;
+  color: var(--text-muted);
+  max-width: 420px;
+}
+
+/* ==========================================================================
+   4. TELA OBRA (VITRINE EDITORIAL + MOCKUP CSS DE LIVRO)
+   ========================================================================== */
+
+.obra-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: clamp(40px, 6vw, 96px);
+}
+
+.obra-showcase {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.book-stage {
+  perspective: 1200px;
+  padding: 16px;
+}
+
+.book-mockup {
+  position: relative;
+  width: clamp(248px, 23vw, 316px);
+  aspect-ratio: 2 / 3;
+  background: linear-gradient(135deg, #16263E 0%, #0F1D32 52%, #091322 100%);
+  border-radius: 2px 6px 6px 2px;
+  color: #F4F3EF;
+  padding: 36px 32px 32px 46px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow:
+    -14px 20px 38px rgba(8, 14, 24, 0.28),
+    -4px 6px 12px rgba(8, 14, 24, 0.18),
+    inset 1px 0 0 rgba(255, 255, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform: rotateY(-8deg) rotateX(2deg);
+  transition: transform 0.6s var(--ease-editorial), box-shadow 0.6s var(--ease-editorial);
+}
+
+.book-mockup:hover {
+  transform: rotateY(-3deg) rotateX(1deg) translateY(-4px);
+  box-shadow:
+    -18px 28px 48px rgba(8, 14, 24, 0.34),
+    -5px 8px 16px rgba(8, 14, 24, 0.2),
+    inset 1px 0 0 rgba(255, 255, 255, 0.16);
+}
+
+/* Efeito sutil de lombada */
+.book-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 18px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0%, rgba(0, 0, 0, 0.26) 65%, transparent 100%);
+  border-radius: 2px 0 0 2px;
+  pointer-events: none;
+}
+
+/* Vinco da capa dura */
+.book-crease {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 20px;
+  width: 2px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.32), rgba(255, 255, 255, 0.08));
+  pointer-events: none;
+}
+
+.book-cover-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.book-author {
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  color: rgba(244, 243, 239, 0.72);
+}
+
+.book-title-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.book-rule {
+  width: 34px;
+  height: 1px;
+  background-color: rgba(244, 243, 239, 0.32);
+}
+
+.book-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 1.8vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  color: #FFFFFF;
+}
+
+.book-subtitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(1rem, 1.25vw, 1.2rem);
+  color: rgba(244, 243, 239, 0.84);
+}
+
+.book-publisher {
+  font-family: var(--font-sans);
+  font-size: 0.64rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(244, 243, 239, 0.56);
+}
+
+/* ==========================================================================
+   5. TELA MÍDIA
+   ========================================================================== */
+
+.midia-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.midia-header {
+  max-width: 600px;
+  margin-bottom: clamp(24px, 4vh, 42px);
+}
+
+.midia-header .section-title {
+  margin-bottom: 14px;
+}
+
+.midia-subtitle {
+  font-size: 0.96rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.magazines-grid {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(28px, 5vw, 72px);
+}
+
+.magazine-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.magazine-frame {
+  height: clamp(260px, 46vh, 430px);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 3px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.12);
+  background-color: var(--surface);
+}
+
+@media (prefers-color-scheme: dark) {
+  .magazine-frame {
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+  }
+}
+
+.magazine-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.65s var(--ease-editorial);
+}
+
+.magazine-card:hover .magazine-cover {
+  transform: scale(1.035);
+}
+
+.magazine-caption {
+  font-size: 0.74rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   6. TELA PLANTÃO 24H (CONTATO)
+   ========================================================================== */
+
+.plantao-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 780px;
+}
+
+.plantao-title {
+  margin-bottom: 18px;
+}
+
+.plantao-subtitle {
+  font-size: clamp(0.96rem, 1.1vw, 1.08rem);
+  line-height: 1.75;
+  color: var(--text-muted);
+  max-width: 520px;
+}
+
+.plantao-actions {
+  margin-top: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+}
+
+.btn-pill--whatsapp {
+  background-color: var(--pill-bg);
+  color: var(--pill-text);
+  padding: 18px 36px;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+}
+
+.btn-pill--whatsapp:hover {
+  background-color: var(--pill-hover-bg);
+}
+
+.btn-pill--whatsapp-outline {
+  background-color: transparent;
+  color: var(--text);
+  border: 1px solid var(--pill-outline-border);
+  padding: 18px 36px;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+}
+
+.btn-pill--whatsapp-outline:hover {
+  background-color: var(--pill-outline-hover-bg);
+  color: var(--pill-outline-hover-text);
+  border-color: var(--pill-outline-hover-bg);
+}
+
+.plantao-meta {
+  margin-top: 56px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  color: var(--text-muted);
+}
+
+.meta-link {
+  transition: color 0.25s ease, opacity 0.25s ease;
+}
+
+.meta-link:hover {
+  color: var(--text);
+}
+
+.meta-dot {
+  opacity: 0.4;
+}
+
+.meta-oab {
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   RESPONSIVIDADE (MOBILE E TABLET)
+   ========================================================================== */
+
+@media (max-width: 899px) {
+  :root {
+    --header-h: 64px;
+  }
+
+  .desktop-nav {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: flex;
+  }
+
+  .stage {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    height: 100dvh;
+    padding: var(--header-h) 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .screen-container {
+    padding: 0 22px;
+  }
+
+  .eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+    margin-bottom: 10px;
+  }
+
+  .display-title {
+    font-size: clamp(1.75rem, 6.8vw, 2.4rem);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-size: clamp(1.55rem, 6.2vw, 2.1rem);
+    margin-bottom: 14px;
+  }
+
+  .lead-text,
+  .body-text,
+  .midia-subtitle,
+  .plantao-subtitle {
+    font-size: 0.88rem;
+    line-height: 1.62;
+  }
+
+  .action-row {
+    margin-top: 20px;
+  }
+
+  .btn-pill {
+    padding: 13px 26px;
+    font-size: 0.68rem;
+  }
+
+  /* 1. Capa Mobile */
+  .inicio-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    text-align: center;
+  }
+
+  .inicio-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .inicio-media {
+    justify-content: center;
+    order: -1;
+  }
+
+  .hero-portrait-frame {
+    width: min(210px, 52vw);
+    aspect-ratio: 4 / 5;
+    max-height: 34dvh;
+    margin: 0 auto;
+  }
+
+  /* 2. Sobre Mobile */
+  .sobre-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .sobre-media {
+    justify-content: center;
+  }
+
+  .editorial-photo-frame {
+    width: min(190px, 48vw);
+    aspect-ratio: 4 / 5;
+    max-height: 28dvh;
+    margin: 0 auto;
+  }
+
+  .sobre-copy {
+    text-align: center;
+  }
+
+  .sobre-copy .body-text {
+    margin: 0 auto;
+  }
+
+  .highlights-strip {
+    margin-top: 20px;
+    padding-top: 16px;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .highlight-value {
+    font-size: 1.05rem;
+  }
+
+  .highlight-label {
+    font-size: 0.62rem;
+  }
+
+  .highlight-sep {
+    height: 22px;
+  }
+
+  /* 3. Atuação Mobile */
+  .atuacao-header {
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  .practice-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .practice-item,
+  .practice-item:nth-child(odd),
+  .practice-item:nth-child(even) {
+    padding: 13px 0;
+    border-right: none;
+  }
+
+  .practice-index {
+    font-size: 0.78rem;
+    margin-bottom: 4px;
+  }
+
+  .practice-title {
+    font-size: 1.18rem;
+    margin-bottom: 4px;
+  }
+
+  .practice-desc {
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+
+  /* 4. Obra Mobile */
+  .obra-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    text-align: center;
+  }
+
+  .obra-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .obra-showcase {
+    order: -1;
+  }
+
+  .book-stage {
+    padding: 4px;
+  }
+
+  .book-mockup {
+    width: min(176px, 44vw);
+    padding: 20px 16px 18px 26px;
+    transform: rotateY(-5deg) rotateX(1deg);
+  }
+
+  .book-author {
+    font-size: 0.5rem;
+  }
+
+  .book-title-group {
+    gap: 8px;
+  }
+
+  .book-title {
+    font-size: 0.98rem;
+  }
+
+  .book-subtitle {
+    font-size: 0.78rem;
+  }
+
+  .book-publisher {
+    font-size: 0.5rem;
+  }
+
+  /* 5. Mídia Mobile */
+  .midia-header {
+    margin-bottom: 20px;
+  }
+
+  .magazines-grid {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .magazine-card {
+    flex: 1;
+    max-width: 170px;
+    gap: 10px;
+  }
+
+  .magazine-frame {
+    width: 100%;
+    height: auto;
+    max-height: 36dvh;
+  }
+
+  .magazine-caption {
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+  }
+
+  /* 6. Plantão 24h Mobile */
+  .plantao-actions {
+    margin-top: 28px;
+    flex-direction: column;
+    width: 100%;
+    max-width: 300px;
+    gap: 12px;
+  }
+
+  .btn-pill--whatsapp,
+  .btn-pill--whatsapp-outline {
+    width: 100%;
+    padding: 15px 24px;
+    font-size: 0.74rem;
+  }
+
+  .plantao-meta {
+    margin-top: 32px;
+    font-size: 0.72rem;
+  }
+}
