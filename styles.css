@@ -591,21 +591,22 @@ body[data-active="plantao"] .nav-pill {
 
 .editorial-photo-frame {
   width: 100%;
-  max-width: 440px;
-  aspect-ratio: 5 / 4;
+  max-width: 410px;
+  aspect-ratio: 4 / 5;
   max-height: calc(100vh - var(--header-h) - 104px);
   overflow: hidden;
   border-radius: 3px;
   background-color: var(--surface);
 }
 
-/* Recorte editorial equilibrado, centralizado no rosto e tronco + P&B suave */
+/* Recorte editorial centralizado + P&B de alta definição */
 .editorial-photo {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 38% 65%;
-  filter: grayscale(100%) contrast(1.06) brightness(0.98);
+  object-position: center 55%;
+  filter: grayscale(100%) contrast(1.14) brightness(1.02);
+  image-rendering: high-quality;
 }
 
 .highlights-strip {
