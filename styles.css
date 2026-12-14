@@ -591,22 +591,20 @@ body[data-active="plantao"] .nav-pill {
 
 .editorial-photo-frame {
   width: 100%;
-  max-width: 410px;
-  aspect-ratio: 4 / 5;
+  max-width: 440px;
+  aspect-ratio: 5 / 4;
   max-height: calc(100vh - var(--header-h) - 104px);
   overflow: hidden;
   border-radius: 3px;
   background-color: var(--surface);
 }
 
-/* Recorte editorial focado no palestrante + P&B editorial suave */
+/* Recorte editorial equilibrado, centralizado no rosto e tronco + P&B suave */
 .editorial-photo {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 34% 72%;
-  transform: scale(1.24);
-  transform-origin: 34% 66%;
+  object-position: 38% 65%;
   filter: grayscale(100%) contrast(1.06) brightness(0.98);
 }
 
