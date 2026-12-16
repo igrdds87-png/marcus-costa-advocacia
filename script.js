@@ -12,12 +12,12 @@
 
   const navTriggers = document.querySelectorAll('[data-target]');
   const islandLinks = document.querySelectorAll('.island-link');
-  const glassIsland = document.getElementById('glass-island');
+  const glassIsland = document.getElementById('desktop-nav');
   const glassIndicator = document.getElementById('glass-pill-indicator');
   const orbLinks = document.querySelectorAll('.orb-nav-link');
-  const orbMenuBtn = document.getElementById('orb-menu-btn');
+  const orbMenuBtn = document.getElementById('mobile-orb-btn');
   const orbBackdrop = document.getElementById('orb-backdrop');
-  const orbPanel = document.getElementById('orb-panel');
+  const orbPanel = document.getElementById('mobile-glass-menu');
   const counterBtn = document.getElementById('screen-counter');
   const counterCurrent = document.getElementById('counter-current');
 
@@ -641,7 +641,7 @@
       gsap.to(orbBackdrop, { autoAlpha: 1, duration: 0.35, ease: 'power2.out' });
       gsap.fromTo(
         orbPanel,
-        { autoAlpha: 0, scale: 0.86, y: -14 },
+        { autoAlpha: 0, scale: 0.96, y: -16 },
         { autoAlpha: 1, scale: 1, y: 0, duration: 0.5, ease: 'expo.out' }
       );
       gsap.fromTo(

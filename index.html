@@ -32,50 +32,48 @@
     </div>
   </div>
 
-  <!-- Menu Superior Fixo: Liquid Glass Island (Desktop) + Orbe Expansível (Mobile) -->
+  <!-- Menu Superior Fixo: Ilha de Vidro (Desktop) + Orbe Expansível (Mobile) -->
   <header class="site-header" id="site-header">
-    <div class="header-inner">
-      <button type="button" class="brand-name" data-target="inicio" aria-label="Voltar para a tela inicial">
-        MARCUS COSTA
-      </button>
+    <button type="button" class="brand-name" data-target="inicio" aria-label="Voltar para a tela inicial">
+      MARCUS COSTA
+    </button>
 
-      <!-- Ilha Flutuante em Vidro Líquido (Desktop) -->
-      <nav class="glass-island" id="glass-island" aria-label="Navegação principal">
-        <span class="glass-pill-indicator" id="glass-pill-indicator" aria-hidden="true"></span>
-        <button type="button" class="island-link" data-target="sobre">SOBRE</button>
-        <button type="button" class="island-link" data-target="atuacao">ATUAÇÃO</button>
-        <button type="button" class="island-link" data-target="obra">OBRA</button>
-        <button type="button" class="island-link" data-target="midia">MÍDIA</button>
-        <button type="button" class="island-link island-link--plantao" data-target="contato">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span>PLANTÃO 24H</span>
-        </button>
-      </nav>
-
-      <!-- Orbe em Vidro Líquido (Mobile) -->
-      <button
-        type="button"
-        class="orb-menu-btn"
-        id="orb-menu-btn"
-        aria-label="Abrir menu"
-        aria-expanded="false"
-        aria-controls="orb-panel"
-      >
-        <span class="orb-icon" aria-hidden="true">
-          <span class="orb-dot orb-dot--1"></span>
-          <span class="orb-dot orb-dot--2"></span>
-          <span class="orb-dot orb-dot--3"></span>
-          <span class="orb-dot orb-dot--4"></span>
-          <span class="orb-x orb-x--1"></span>
-          <span class="orb-x orb-x--2"></span>
-        </span>
+    <!-- Ilha Flutuante em Vidro Líquido (Desktop) -->
+    <nav class="desktop-nav" id="desktop-nav" aria-label="Navegação principal">
+      <span class="glass-pill-indicator" id="glass-pill-indicator" aria-hidden="true"></span>
+      <button type="button" class="island-link" data-target="sobre">SOBRE</button>
+      <button type="button" class="island-link" data-target="atuacao">ATUAÇÃO</button>
+      <button type="button" class="island-link" data-target="obra">OBRA</button>
+      <button type="button" class="island-link" data-target="midia">MÍDIA</button>
+      <button type="button" class="island-link island-link--plantao" data-target="contato">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>PLANTÃO 24H</span>
       </button>
-    </div>
+    </nav>
+
+    <!-- Orbe em Vidro Líquido (Mobile) -->
+    <button
+      type="button"
+      class="mobile-orb-btn"
+      id="mobile-orb-btn"
+      aria-label="Abrir menu"
+      aria-expanded="false"
+      aria-controls="mobile-glass-menu"
+    >
+      <span class="orb-icon" aria-hidden="true">
+        <span class="orb-dot orb-dot--1"></span>
+        <span class="orb-dot orb-dot--2"></span>
+        <span class="orb-dot orb-dot--3"></span>
+        <span class="orb-dot orb-dot--4"></span>
+        <span class="orb-x orb-x--1"></span>
+        <span class="orb-x orb-x--2"></span>
+      </span>
+    </button>
   </header>
 
-  <!-- Overlay + Painel Flutuante Expansível do Orbe (Mobile) -->
+  <!-- Overlay + Painel Flutuante Expansível em Vidro Líquido (Mobile) -->
   <div class="orb-backdrop" id="orb-backdrop" aria-hidden="true"></div>
-  <div class="orb-panel" id="orb-panel" aria-hidden="true">
+  <div class="mobile-glass-menu" id="mobile-glass-menu" aria-hidden="true">
     <nav class="orb-nav" aria-label="Navegação mobile">
       <button type="button" class="orb-nav-link" data-target="inicio">
         <span class="orb-nav-num">01</span>
@@ -97,14 +95,10 @@
         <span class="orb-nav-num">05</span>
         <span class="orb-nav-text">Mídia</span>
       </button>
-      <button type="button" class="orb-nav-link" data-target="contato">
-        <span class="orb-nav-num">06</span>
-        <span class="orb-nav-text">Plantão 24h</span>
-      </button>
     </nav>
     <div class="orb-panel-footer">
       <button type="button" class="orb-plantao-pill" data-target="contato">
-        <span class="pulse-dot" aria-hidden="true"></span>
+        <span class="pulse-dot pulse-dot--live" aria-hidden="true"></span>
         <span>PLANTÃO 24H</span>
       </button>
     </div>

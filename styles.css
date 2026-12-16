@@ -195,27 +195,26 @@ img {
   position: fixed;
   top: 0;
   left: 0;
-  right: 0;
-  height: var(--header-h);
-  z-index: 120;
+  width: 100%;
+  z-index: 1000;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 24px;
+  box-sizing: border-box;
   pointer-events: none;
   transition: color 0.45s var(--ease-editorial);
 }
 
-.header-inner {
-  width: 100%;
-  height: 100%;
-  max-width: 1380px;
-  margin: 0 auto;
-  padding: 0 clamp(20px, 4.5vw, 64px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+@media (min-width: 901px) {
+  .site-header {
+    padding: 18px clamp(28px, 4.5vw, 64px);
+  }
 }
 
 .brand-name,
-.glass-island,
-.orb-menu-btn {
+.desktop-nav,
+.mobile-orb-btn {
   pointer-events: auto;
 }
 
@@ -234,6 +233,8 @@ body:not([data-active="inicio"]) .site-header {
   letter-spacing: 0.24em;
   text-transform: uppercase;
   padding: 4px 0;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: opacity 0.3s ease;
 }
 
@@ -242,29 +243,29 @@ body:not([data-active="inicio"]) .site-header {
 }
 
 /* Ilha Flutuante em Vidro Líquido (Desktop) */
-.glass-island {
+.desktop-nav {
   position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 6px;
+  padding: 6px 8px;
   border-radius: 9999px;
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
   background-color: rgba(255, 255, 255, 0.55);
   border: 1px solid rgba(20, 22, 25, 0.1);
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.08);
   transition: background-color 0.45s var(--ease-editorial), border-color 0.45s var(--ease-editorial), box-shadow 0.45s var(--ease-editorial);
 }
 
-body[data-active="inicio"] .glass-island {
+body[data-active="inicio"] .desktop-nav {
   background-color: rgba(15, 29, 50, 0.45);
   border-color: rgba(255, 255, 255, 0.18);
   box-shadow: 0 12px 36px rgba(4, 10, 20, 0.35);
 }
 
 @media (prefers-color-scheme: dark) {
-  body:not([data-active="inicio"]) .glass-island {
+  body:not([data-active="inicio"]) .desktop-nav {
     background-color: rgba(15, 29, 50, 0.45);
     border-color: rgba(255, 255, 255, 0.18);
     box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
@@ -435,33 +436,35 @@ body[data-active="inicio"] .glass-pill-indicator {
    ORBE EXPANSÍVEL EM VIDRO LÍQUIDO (MOBILE)
    ========================================================================== */
 
-.orb-menu-btn {
+.mobile-orb-btn {
   display: none;
   width: 44px;
   height: 44px;
   border-radius: 50%;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   position: relative;
-  z-index: 130;
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  background-color: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(20, 22, 25, 0.12);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  z-index: 1001;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
   transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.3s ease;
 }
 
-body[data-active="inicio"] .orb-menu-btn {
-  background-color: rgba(15, 29, 50, 0.5);
-  border-color: rgba(255, 255, 255, 0.22);
-  box-shadow: 0 10px 28px rgba(4, 10, 20, 0.38);
+body:not([data-active="inicio"]) .mobile-orb-btn {
+  background: rgba(255, 255, 255, 0.6);
+  border-color: rgba(20, 22, 25, 0.22);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
 }
 
 @media (prefers-color-scheme: dark) {
-  body:not([data-active="inicio"]) .orb-menu-btn {
-    background-color: rgba(15, 29, 50, 0.5);
-    border-color: rgba(255, 255, 255, 0.22);
+  body:not([data-active="inicio"]) .mobile-orb-btn {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.25);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   }
 }
 
@@ -501,24 +504,24 @@ body[data-active="inicio"] .orb-menu-btn {
 .orb-x--1 { transform: translateY(-50%) rotate(0deg); }
 .orb-x--2 { transform: translateY(-50%) rotate(0deg); }
 
-.orb-menu-btn.is-open .orb-icon {
+.mobile-orb-btn.is-open .orb-icon {
   transform: rotate(45deg);
 }
 
-.orb-menu-btn.is-open .orb-dot {
+.mobile-orb-btn.is-open .orb-dot {
   opacity: 0;
   transform: scale(0);
 }
 
-.orb-menu-btn.is-open .orb-x {
+.mobile-orb-btn.is-open .orb-x {
   opacity: 1;
 }
 
-.orb-menu-btn.is-open .orb-x--1 {
+.mobile-orb-btn.is-open .orb-x--1 {
   transform: translateY(-50%) rotate(0deg);
 }
 
-.orb-menu-btn.is-open .orb-x--2 {
+.mobile-orb-btn.is-open .orb-x--2 {
   transform: translateY(-50%) rotate(90deg);
 }
 
@@ -526,7 +529,7 @@ body[data-active="inicio"] .orb-menu-btn {
 .orb-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 105;
+  z-index: 998;
   background-color: rgba(7, 16, 30, 0.36);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -535,26 +538,52 @@ body[data-active="inicio"] .orb-menu-btn {
   pointer-events: none;
 }
 
-.orb-panel {
+.mobile-glass-menu {
   position: fixed;
-  top: 72px;
-  right: 18px;
-  left: 18px;
-  max-width: 380px;
-  margin-left: auto;
-  z-index: 115;
-  border-radius: 32px;
-  padding: 28px 26px 24px;
-  backdrop-filter: blur(32px) saturate(180%);
-  -webkit-backdrop-filter: blur(32px) saturate(180%);
-  background-color: rgba(15, 29, 50, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 28px 64px rgba(4, 10, 20, 0.45);
+  top: 78px;
+  left: 16px;
+  right: 16px;
+  z-index: 999;
+  border-radius: 28px;
+  padding: 28px 24px;
+  background: rgba(10, 20, 36, 0.78);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
   color: #FFFFFF;
   transform-origin: top right;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+}
+
+.pulse-dot--live {
+  background-color: #6EE7B7;
+  box-shadow: 0 0 8px rgba(110, 231, 183, 0.9);
+}
+
+/* Separação Rígida de Responsividade (Desktop vs Mobile) */
+@media (min-width: 901px) {
+  .desktop-nav {
+    display: flex !important;
+  }
+
+  .mobile-orb-btn,
+  .mobile-glass-menu,
+  .orb-backdrop {
+    display: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .desktop-nav {
+    display: none !important;
+  }
+
+  .mobile-orb-btn {
+    display: flex !important;
+  }
 }
 
 .orb-nav {
@@ -1331,13 +1360,8 @@ body:not([data-active="inicio"]) .screen-counter {
     --header-h: 64px;
   }
 
-  .glass-island,
   .screen-counter {
     display: none;
-  }
-
-  .orb-menu-btn {
-    display: flex;
   }
 
   .stage {
