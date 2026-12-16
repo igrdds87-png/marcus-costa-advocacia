@@ -998,14 +998,18 @@
   }
 
   /* ========================================================================
-     6. PRELOADER CINEMATOGRÁFICO (00 -> 100 + CORTINA EXPO.INOUT)
+     6. PRELOADER CINEMATOGRÁFICO COM MONOGRAMA SVG (2.4s GSAP TIMELINE)
      ======================================================================== */
 
   function runPreloader(initialScreenId) {
     const preloader = document.getElementById('preloader');
-    const counterEl = document.getElementById('preloader-counter');
+    const brandEl = document.getElementById('preloader-brand');
+    const strokes = document.querySelectorAll('.monogram-stroke');
+    const glowEl = document.getElementById('monogram-glow');
+    const sweepEl = document.getElementById('monogram-sweep');
     const nameEl = document.getElementById('preloader-name');
     const lineEl = document.getElementById('preloader-line');
+    const subEl = document.getElementById('preloader-sub');
 
     if (!preloader || !hasGSAP || prefersReducedMotion) {
       if (preloader) preloader.style.display = 'none';
@@ -1013,38 +1017,103 @@
       return;
     }
 
-    const state = { val: 0 };
+    // Prepara strokeDasharray / strokeDashoffset reais para desenho vetorial
+    strokes.forEach((path) => {
+      const len = path.getTotalLength();
+      gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
+    });
+
+    gsap.set(nameEl, { yPercent: 110, opacity: 0 });
+    gsap.set(subEl, { yPercent: -110, opacity: 0 });
+    gsap.set(lineEl, { scaleX: 0 });
+
     const tl = gsap.timeline({
       onComplete: () => {
         preloader.style.display = 'none';
       }
     });
 
-    tl.to(nameEl, { opacity: 1, duration: 0.6, ease: 'power2.out' }, 0.08)
-      .to(lineEl, { scaleX: 1, duration: 1.05, ease: 'power3.inOut' }, 0.1)
+    // Etapa 1 (0.0s - 0.9s): Desenho vetorial do monograma + brilho especular diagonal
+    tl.to(
+      strokes,
+      {
+        strokeDashoffset: 0,
+        duration: 0.9,
+        stagger: 0.14,
+        ease: 'power2.inOut'
+      },
+      0.0
+    )
       .to(
-        state,
+        glowEl,
         {
-          val: 100,
-          duration: 1.15,
-          ease: 'power2.inOut',
-          onUpdate: () => {
-            if (counterEl) counterEl.textContent = String(Math.round(state.val)).padStart(2, '0');
-          }
+          opacity: 0.35,
+          duration: 0.35,
+          ease: 'power2.out'
         },
-        0.05
+        0.65
+      )
+      .fromTo(
+        sweepEl,
+        { attr: { x: -140 }, opacity: 0.7 },
+        { attr: { x: 160 }, opacity: 0, duration: 0.6, ease: 'power2.inOut' },
+        0.68
+      )
+
+      // Etapa 2 (0.7s - 1.4s): Linha horizontal expande + MARCUS COSTA sobe + subtítulo desce
+      .to(
+        lineEl,
+        {
+          scaleX: 1,
+          duration: 0.7,
+          ease: 'expo.out'
+        },
+        0.7
+      )
+      .to(
+        nameEl,
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.65,
+          ease: 'power4.out'
+        },
+        0.78
+      )
+      .to(
+        subEl,
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.65,
+          ease: 'power4.out'
+        },
+        0.86
+      )
+
+      // Etapa 3 (1.7s - 2.4s): Zoom cinematográfico + blur na logo enquanto o fundo recolhe por clip-path
+      .to(
+        brandEl,
+        {
+          scale: 1.12,
+          opacity: 0,
+          filter: 'blur(6px)',
+          duration: 0.55,
+          ease: 'power3.in'
+        },
+        1.7
       )
       .to(
         preloader,
         {
-          yPercent: -100,
-          duration: 0.85,
+          clipPath: 'inset(0% 0% 100% 0%)',
+          duration: 0.7,
           ease: 'expo.inOut',
           onStart: () => {
             animateScreenIn(screensMap[initialScreenId]);
           }
         },
-        '+=0.08'
+        1.85
       );
   }
 
