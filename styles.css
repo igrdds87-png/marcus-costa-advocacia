@@ -541,9 +541,9 @@ img {
 
 .equipe-grid {
   display: grid;
-  grid-template-columns: 0.84fr 1.16fr;
+  grid-template-columns: 0.96fr 1.04fr;
   align-items: center;
-  gap: clamp(36px, 6vw, 96px);
+  gap: clamp(36px, 5vw, 72px);
 }
 
 .equipe-media {
@@ -553,37 +553,43 @@ img {
 
 .equipe-figure {
   width: 100%;
-  max-width: 400px;
+  max-width: 520px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
 }
 
 .equipe-photo-frame {
+  position: relative;
   width: 100%;
-  aspect-ratio: 4 / 5;
-  max-height: 62vh;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  border-radius: 3px;
+  border-radius: 2px;
   background-color: var(--surface);
+}
+
+.equipe-photo-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 42%, transparent 48%, rgba(7, 16, 30, 0.28) 100%);
 }
 
 .equipe-photo {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 42%;
-  transform: scale(1.65);
-  transform-origin: 50% 42%;
-  filter: contrast(1.06) saturate(0.88);
+  object-position: 50% 38%;
+  filter: saturate(0.25) contrast(1.08) brightness(0.98);
 }
 
 .equipe-caption {
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 300;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   color: var(--text-muted);
-  opacity: 0.8;
+  opacity: 0.55;
+  margin-top: 12px;
 }
 
 .partners-list {
@@ -596,26 +602,34 @@ img {
   flex-direction: column;
   gap: 3px;
   padding: 14px 0;
-  border-top: 1px solid var(--hairline);
+  border-top: 1px solid rgba(20, 22, 25, 0.1);
 }
 
 .partner-row:last-child {
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 1px solid rgba(20, 22, 25, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  .partner-row,
+  .partner-row:last-child {
+    border-color: rgba(240, 239, 234, 0.1);
+  }
 }
 
 .partner-name {
   font-family: var(--font-serif);
-  font-size: clamp(1.18rem, 1.45vw, 1.4rem);
+  font-size: clamp(1.15rem, 1.35vw, 1.25rem);
   font-weight: 400;
   color: var(--text);
   letter-spacing: 0.02em;
 }
 
 .partner-role {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 300;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  color: var(--text);
+  opacity: 0.6;
 }
 
 /* ==========================================================================
@@ -1237,8 +1251,9 @@ body:not([data-active="inicio"]) .screen-counter {
   }
 
   .equipe-photo-frame {
-    width: min(250px, 66vw);
-    max-height: 34dvh;
+    width: 100%;
+    max-width: 340px;
+    aspect-ratio: 4 / 3;
   }
 
   .equipe-copy {

@@ -601,13 +601,10 @@
           0.1
         );
         if (img) {
-          const isEquipe = img.classList.contains('equipe-photo');
-          const startScale = isEquipe ? 1.74 : 1.08;
-          const endScale = isEquipe ? 1.65 : 1.0;
           tl.fromTo(
             img,
-            { scale: startScale },
-            { scale: endScale, duration: 1.15, ease: 'power3.out' },
+            { scale: 1.06 },
+            { scale: 1.0, duration: 1.15, ease: 'power3.out' },
             0.1
           );
         }
