@@ -908,13 +908,16 @@
     const imgData = ctx.getImageData(0, 0, w, h).data;
     const candidates = [];
 
+    const isPortrait = window.innerWidth < 768 || window.innerHeight > window.innerWidth;
+    const yOffset = isPortrait ? 0.92 : 0.72;
+
     for (let y = 0; y < h; y += 2) {
       for (let x = 0; x < w; x += 2) {
         const alpha = imgData[(y * w + x) * 4 + 3];
         if (alpha > 90) {
           candidates.push({
             x: (x - w * 0.5) / 138,
-            y: -(y - h * 0.5) / 138 + 0.72
+            y: -(y - h * 0.5) / 138 + yOffset
           });
         }
       }
@@ -976,11 +979,11 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
 
     const scene = new THREE.Scene();
-    const isMobile = window.innerWidth < 768;
+    const isPortrait = window.innerWidth < 768 || window.innerHeight > window.innerWidth;
     const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 0, isMobile ? 6.2 : 5.2);
+    camera.position.set(0, 0, isPortrait ? 7.8 : 5.2);
 
-    const count = isMobile ? 900 : 1800;
+    const count = window.innerWidth < 768 ? 900 : 1800;
 
     const targetPositions = sampleMonogramPoints(count);
     const startPositions = new Float32Array(count * 3);

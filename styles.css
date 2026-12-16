@@ -1545,12 +1545,100 @@ body:not([data-active="inicio"]) #mc-mobile-orb {
 }
 
 @media (max-width: 900px) {
+  #mc-header {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 76px;
+    padding: 0 20px;
+    display: flex !important;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 9999 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto;
+  }
+
+  #mc-brand {
+    display: inline-block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    white-space: nowrap;
+    font-size: 1.05rem;
+    letter-spacing: 0.18em;
+    color: #F4F6FA;
+  }
+
+  body:not([data-active="inicio"]) #mc-brand {
+    color: #141619;
+  }
+
   #mc-desktop-nav {
     display: none !important;
   }
 
   #mc-mobile-orb {
     display: flex !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #F4F6FA;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    z-index: 10000;
+  }
+
+  body:not([data-active="inicio"]) #mc-mobile-orb {
+    color: #141619;
+    background: rgba(255, 255, 255, 0.72);
+    border-color: rgba(20, 22, 25, 0.2);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body:not([data-active="inicio"]) #mc-brand,
+    body:not([data-active="inicio"]) #mc-mobile-orb {
+      color: #F4F6FA;
+    }
+
+    body:not([data-active="inicio"]) #mc-mobile-orb {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+  }
+
+  #mc-orb-backdrop {
+    z-index: 9997;
+  }
+
+  #mc-mobile-drawer {
+    z-index: 9998;
+  }
+
+  /* Tipografia da intro 3D calibrada para mobile portrait */
+  .intro-typography {
+    top: 65%;
+  }
+
+  .preloader-name {
+    font-size: 1.35rem;
+    letter-spacing: 0.22em;
+    padding-left: 0.22em;
+  }
+
+  .preloader-sub {
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    padding-left: 0.22em;
   }
 }
 
