@@ -1,6 +1,6 @@
 /* ==========================================================================
    MARCUS COSTA — ADVOCACIA CRIMINAL ESPECIALIZADA
-   Estética Editorial Minimalista (100vh Desktop)
+   Direção de Arte Editorial Contemporânea (100vh Desktop)
    ========================================================================== */
 
 :root {
@@ -20,19 +20,22 @@
   --hairline: rgba(26, 28, 32, 0.11);
   --pill-bg: #0F1D32;
   --pill-text: #F8F7F4;
-  --pill-hover-bg: #1A2D49;
+  --pill-fill: #233858;
+  --pill-fill-text: #FFFFFF;
   --pill-outline-border: rgba(26, 28, 32, 0.28);
-  --pill-outline-hover-bg: #1A1C20;
-  --pill-outline-hover-text: #F8F7F4;
+  --pill-outline-fill: #1A1C20;
+  --pill-outline-fill-text: #F8F7F4;
+  --ambient-opacity: 0;
 
   /* Tipografia */
   --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Dimensões e Transições */
+  /* Dimensões e Curvas */
   --header-h: 82px;
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
-  --transition-screen: 0.65s var(--ease-editorial);
+  --ease-kinetic: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Tema Escuro Automático (Demais Telas) */
@@ -45,10 +48,12 @@
     --hairline: rgba(242, 241, 238, 0.11);
     --pill-bg: #F2F1EE;
     --pill-text: #121316;
-    --pill-hover-bg: #DCDAD4;
+    --pill-fill: #2A2E37;
+    --pill-fill-text: #F2F1EE;
     --pill-outline-border: rgba(242, 241, 238, 0.28);
-    --pill-outline-hover-bg: #F2F1EE;
-    --pill-outline-hover-text: #121316;
+    --pill-outline-fill: #F2F1EE;
+    --pill-outline-fill-text: #121316;
+    --ambient-opacity: 1;
   }
 }
 
@@ -88,6 +93,157 @@ button:focus-visible, a:focus-visible {
 img {
   display: block;
   max-width: 100%;
+}
+
+/* ==========================================================================
+   1. TEXTURA EDITORIAL (FILM GRAIN) + ILUMINAÇÃO AMBIENTE
+   ========================================================================== */
+
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  pointer-events: none;
+  opacity: 0.036;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+
+.ambient-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: var(--ambient-opacity);
+  transition: opacity 0.8s var(--ease-editorial);
+  background: radial-gradient(
+    640px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+    rgba(164, 192, 232, 0.065),
+    transparent 68%
+  );
+}
+
+body[data-active="inicio"] .ambient-glow {
+  opacity: 1;
+  background: radial-gradient(
+    700px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+    rgba(130, 168, 224, 0.095),
+    transparent 65%
+  );
+}
+
+/* ==========================================================================
+   2. CURSOR EDITORIAL PERSONALIZADO (APENAS DESKTOP / POINTER FINE)
+   ========================================================================== */
+
+.cursor-dot,
+.cursor-ring {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.has-custom-cursor,
+  body.has-custom-cursor a,
+  body.has-custom-cursor button {
+    cursor: none;
+  }
+
+  .cursor-dot {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: var(--text);
+    pointer-events: none;
+    z-index: 9500;
+    opacity: 0;
+    will-change: transform, opacity;
+    transition: opacity 0.25s ease, background-color 0.35s ease;
+  }
+
+  .cursor-ring {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(26, 28, 32, 0.38);
+    pointer-events: none;
+    z-index: 9499;
+    opacity: 0;
+    will-change: transform, width, height, opacity;
+    transition:
+      width 0.35s var(--ease-kinetic),
+      height 0.35s var(--ease-kinetic),
+      background-color 0.35s ease,
+      border-color 0.35s ease,
+      opacity 0.25s ease;
+  }
+
+  .cursor-ring-label {
+    font-family: var(--font-sans);
+    font-size: 0.6rem;
+    font-weight: 400;
+    letter-spacing: 0.16em;
+    color: #FFFFFF;
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 0.25s ease, transform 0.3s var(--ease-kinetic);
+    white-space: nowrap;
+  }
+
+  body.cursor-visible .cursor-dot,
+  body.cursor-visible .cursor-ring {
+    opacity: 1;
+  }
+
+  body[data-active="inicio"] .cursor-dot {
+    background-color: #FFFFFF;
+  }
+
+  body[data-active="inicio"] .cursor-ring {
+    border-color: rgba(255, 255, 255, 0.42);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .cursor-ring {
+      border-color: rgba(242, 241, 238, 0.38);
+    }
+  }
+
+  /* Estado Hover em Links e Botões */
+  body.cursor-hover .cursor-ring {
+    width: 50px;
+    height: 50px;
+    border-color: currentColor;
+  }
+
+  /* Estado View (Livro, Revistas, Destaque) */
+  body.cursor-view .cursor-dot {
+    opacity: 0;
+  }
+
+  body.cursor-view .cursor-ring {
+    width: 78px;
+    height: 78px;
+    background-color: rgba(15, 29, 50, 0.68);
+    border-color: rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  body.cursor-view .cursor-ring-label {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* ==========================================================================
@@ -154,7 +310,7 @@ img {
 }
 
 /* ==========================================================================
-   MENU SUPERIOR FIXO
+   MENU SUPERIOR FIXO + LINHA ATIVA DESLIZANTE
    ========================================================================== */
 
 .site-header {
@@ -178,7 +334,6 @@ img {
   justify-content: space-between;
 }
 
-/* Adaptação de cor do menu conforme tela ativa */
 body[data-active="inicio"] .site-header {
   color: var(--hero-text);
 }
@@ -207,28 +362,21 @@ body:not([data-active="inicio"]) .site-header {
   gap: 18px;
 }
 
+.nav-links-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
 .nav-link {
   font-size: 0.72rem;
   font-weight: 400;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  opacity: 0.66;
-  padding: 6px 2px;
-  position: relative;
+  opacity: 0.64;
+  padding: 8px 2px;
   transition: opacity 0.3s ease;
-}
-
-.nav-link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background-color: currentColor;
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: transform 0.35s var(--ease-editorial);
 }
 
 .nav-link:hover,
@@ -236,14 +384,67 @@ body:not([data-active="inicio"]) .site-header {
   opacity: 1;
 }
 
-.nav-link.is-current::after {
-  transform: scaleX(1);
+.nav-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  width: 0;
+  background-color: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.55s var(--ease-kinetic),
+    width 0.55s var(--ease-kinetic),
+    opacity 0.35s ease;
 }
 
 .nav-dot {
   font-size: 0.85rem;
-  opacity: 0.35;
+  opacity: 0.32;
   user-select: none;
+}
+
+/* ==========================================================================
+   4. BOTÕES PÍLULA MAGNÉTICOS COM HOVER LÍQUIDO EM CORTINA
+   ========================================================================== */
+
+.btn-pill,
+.nav-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  overflow: hidden;
+  isolation: isolate;
+  will-change: transform;
+  transition:
+    color 0.4s var(--ease-kinetic),
+    border-color 0.4s var(--ease-kinetic),
+    transform 0.45s var(--ease-kinetic);
+}
+
+.btn-pill::before,
+.nav-pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform: translateY(104%);
+  transition: transform 0.5s var(--ease-kinetic);
+  z-index: 0;
+}
+
+.btn-pill:hover::before,
+.nav-pill:hover::before {
+  transform: translateY(0);
+}
+
+.btn-label {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
 }
 
 .nav-pill {
@@ -253,36 +454,73 @@ body:not([data-active="inicio"]) .site-header {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   padding: 10px 22px;
-  border-radius: 9999px;
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.25s ease;
 }
 
-/* Estilo do botão Plantão 24h no menu quando na Capa */
 body[data-active="inicio"] .nav-pill {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.08);
   color: var(--hero-text);
   border: 1px solid rgba(255, 255, 255, 0.32);
 }
 
-body[data-active="inicio"] .nav-pill:hover {
-  background-color: var(--hero-text);
-  color: var(--navy);
-  border-color: var(--hero-text);
+body[data-active="inicio"] .nav-pill::before {
+  background-color: #F8F7F4;
 }
 
-/* Estilo do botão Plantão 24h no menu nas Demais Telas */
+body[data-active="inicio"] .nav-pill:hover {
+  color: var(--navy);
+  border-color: #F8F7F4;
+}
+
 body:not([data-active="inicio"]) .nav-pill {
   background-color: var(--pill-bg);
   color: var(--pill-text);
   border: 1px solid transparent;
 }
 
-body:not([data-active="inicio"]) .nav-pill:hover {
-  background-color: var(--pill-hover-bg);
+body:not([data-active="inicio"]) .nav-pill::before {
+  background-color: var(--pill-fill);
 }
 
-body[data-active="plantao"] .nav-pill {
-  opacity: 0.85;
+body:not([data-active="inicio"]) .nav-pill:hover {
+  color: var(--pill-fill-text);
+}
+
+.btn-pill {
+  font-size: 0.74rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 16px 34px;
+}
+
+.btn-pill--hero {
+  background-color: #F8F7F4;
+  color: var(--navy);
+  border: 1px solid #F8F7F4;
+}
+
+.btn-pill--hero::before {
+  background-color: var(--navy);
+}
+
+.btn-pill--hero:hover {
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.btn-pill--solid {
+  background-color: var(--pill-bg);
+  color: var(--pill-text);
+  border: 1px solid var(--pill-bg);
+}
+
+.btn-pill--solid::before {
+  background-color: var(--pill-fill);
+}
+
+.btn-pill--solid:hover {
+  color: var(--pill-fill-text);
+  border-color: var(--pill-fill);
 }
 
 /* Botão Hamburger Mobile */
@@ -377,7 +615,7 @@ body[data-active="plantao"] .nav-pill {
 }
 
 /* ==========================================================================
-   PALCO PRINCIPAL (100VH SEM ROLAGEM NO DESKTOP)
+   3. PALCO PRINCIPAL (100VH) + TRANSIÇÕES CINÉTICAS EM CASCATA
    ========================================================================== */
 
 .stage {
@@ -400,35 +638,84 @@ body[data-active="plantao"] .nav-pill {
   color: var(--text);
   opacity: 0;
   visibility: hidden;
-  transform: translateY(14px);
   pointer-events: none;
   transition:
-    opacity var(--transition-screen),
-    transform var(--transition-screen),
-    visibility 0s linear 0.65s;
+    opacity 0.55s var(--ease-editorial),
+    visibility 0s linear 0.55s;
 }
 
 .screen.is-active {
   opacity: 1;
   visibility: visible;
-  transform: translateY(0);
   pointer-events: auto;
   z-index: 2;
   transition:
-    opacity var(--transition-screen),
-    transform var(--transition-screen),
+    opacity 0.55s var(--ease-editorial),
     visibility 0s linear 0s;
 }
 
 .screen-container {
+  position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 1240px;
   margin: 0 auto;
   padding: 0 clamp(24px, 5vw, 64px);
 }
 
+/* Máscara Cinética para Textos */
+.reveal-mask {
+  overflow: hidden;
+}
+
+.reveal-item {
+  transform: translateY(105%);
+  opacity: 0;
+  transition:
+    transform 0.85s var(--ease-kinetic) var(--delay, 0s),
+    opacity 0.65s var(--ease-kinetic) var(--delay, 0s);
+}
+
+.screen.is-active .reveal-item {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* Fade + Deslocamento Sutil para Blocos / Cards */
+.reveal-fade {
+  transform: translateY(22px);
+  opacity: 0;
+  transition:
+    transform 0.8s var(--ease-kinetic) var(--delay, 0s),
+    opacity 0.7s var(--ease-kinetic) var(--delay, 0s);
+}
+
+.screen.is-active .reveal-fade {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* Revelação por Clip-Path + Escala Sutil para Imagens */
+.reveal-media {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.95s var(--ease-kinetic) var(--delay, 0s);
+}
+
+.reveal-media img {
+  transform: scale(1.06);
+  transition: transform 1.15s var(--ease-kinetic) var(--delay, 0s);
+}
+
+.screen.is-active .reveal-media {
+  clip-path: inset(0 0 0% 0);
+}
+
+.screen.is-active .reveal-media img {
+  transform: scale(1);
+}
+
 /* ==========================================================================
-   TIPOGRAFIA E BOTÕES REUTILIZÁVEIS
+   TIPOGRAFIA BASE
    ========================================================================== */
 
 .eyebrow {
@@ -480,50 +767,15 @@ body[data-active="plantao"] .nav-pill {
 }
 
 .body-text {
-  font-size: clamp(0.95rem, 1.05vw, 1.04rem);
-  line-height: 1.85;
+  font-size: clamp(0.94rem, 1.02vw, 1.02rem);
+  line-height: 1.82;
   font-weight: 300;
   color: var(--text-muted);
-  max-width: 540px;
+  max-width: 550px;
 }
 
 .action-row {
-  margin-top: 38px;
-}
-
-.btn-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9999px;
-  font-size: 0.74rem;
-  font-weight: 400;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  padding: 16px 34px;
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.3s var(--ease-editorial);
-}
-
-.btn-pill:hover {
-  transform: translateY(-1px);
-}
-
-.btn-pill--hero {
-  background-color: #F8F7F4;
-  color: var(--navy);
-}
-
-.btn-pill--hero:hover {
-  background-color: #E4E7EC;
-}
-
-.btn-pill--solid {
-  background-color: var(--pill-bg);
-  color: var(--pill-text);
-}
-
-.btn-pill--solid:hover {
-  background-color: var(--pill-hover-bg);
+  margin-top: 34px;
 }
 
 /* ==========================================================================
@@ -599,7 +851,6 @@ body[data-active="plantao"] .nav-pill {
   background-color: var(--surface);
 }
 
-/* Recorte editorial centralizado + P&B de alta definição */
 .editorial-photo {
   width: 100%;
   height: 100%;
@@ -610,12 +861,12 @@ body[data-active="plantao"] .nav-pill {
 }
 
 .highlights-strip {
-  margin-top: 44px;
-  padding-top: 28px;
+  margin-top: 38px;
+  padding-top: 26px;
   border-top: 1px solid var(--hairline);
   display: flex;
   align-items: center;
-  gap: clamp(20px, 3vw, 40px);
+  gap: clamp(18px, 2.8vw, 38px);
 }
 
 .highlight-item {
@@ -626,14 +877,14 @@ body[data-active="plantao"] .nav-pill {
 
 .highlight-value {
   font-family: var(--font-serif);
-  font-size: clamp(1.25rem, 1.6vw, 1.55rem);
+  font-size: clamp(1.2rem, 1.5vw, 1.5rem);
   font-weight: 400;
   color: var(--text);
   letter-spacing: 0.02em;
 }
 
 .highlight-label {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -654,7 +905,7 @@ body[data-active="plantao"] .nav-pill {
 }
 
 .atuacao-header {
-  margin-bottom: clamp(28px, 4.5vh, 52px);
+  margin-bottom: clamp(24px, 4vh, 46px);
 }
 
 .atuacao-header .section-title {
@@ -667,8 +918,9 @@ body[data-active="plantao"] .nav-pill {
 }
 
 .practice-item {
-  padding: clamp(24px, 3.6vh, 40px) clamp(20px, 3.5vw, 48px);
+  padding: clamp(22px, 3.4vh, 38px) clamp(20px, 3.5vw, 48px);
   border-top: 1px solid var(--hairline);
+  transition: opacity 0.35s ease;
 }
 
 .practice-item:nth-child(odd) {
@@ -682,32 +934,48 @@ body[data-active="plantao"] .nav-pill {
 
 .practice-index {
   display: block;
-  font-family: var(--font-serif);
-  font-size: 0.95rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
   color: var(--text-muted);
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   margin-bottom: 12px;
-  opacity: 0.75;
+  opacity: 0.65;
+  transition: opacity 0.35s ease, transform 0.45s var(--ease-kinetic);
 }
 
 .practice-title {
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: clamp(1.4rem, 1.9vw, 1.75rem);
-  line-height: 1.25;
+  font-size: clamp(1.32rem, 1.75vw, 1.68rem);
+  line-height: 1.24;
   color: var(--text);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
+  transition: transform 0.45s var(--ease-kinetic), opacity 0.35s ease;
 }
 
 .practice-desc {
-  font-size: 0.94rem;
-  line-height: 1.75;
+  font-size: 0.92rem;
+  line-height: 1.72;
   color: var(--text-muted);
-  max-width: 420px;
+  max-width: 430px;
+  transition: color 0.35s ease;
+}
+
+.practice-item:hover .practice-index {
+  opacity: 1;
+  transform: translateX(4px);
+}
+
+.practice-item:hover .practice-title {
+  transform: translateX(6px);
+}
+
+.practice-item:hover .practice-desc {
+  color: var(--text);
 }
 
 /* ==========================================================================
-   4. TELA OBRA (VITRINE EDITORIAL + MOCKUP CSS DE LIVRO)
+   4. TELA OBRA + 5. PERSPECTIVA 3D E REFLEXO ESPECULAR
    ========================================================================== */
 
 .obra-grid {
@@ -724,12 +992,38 @@ body[data-active="plantao"] .nav-pill {
 }
 
 .book-stage {
-  perspective: 1200px;
+  display: inline-block;
+  perspective: 1100px;
   padding: 16px;
 }
 
-.book-mockup {
+.tilt-card {
   position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.55s var(--ease-kinetic), box-shadow 0.55s var(--ease-kinetic);
+}
+
+.specular-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    320px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(255, 255, 255, 0.16),
+    transparent 62%
+  );
+}
+
+.tilt-card.is-tilting .specular-glare {
+  opacity: 1;
+}
+
+.book-mockup {
   width: clamp(248px, 23vw, 316px);
   aspect-ratio: 2 / 3;
   background: linear-gradient(135deg, #16263E 0%, #0F1D32 52%, #091322 100%);
@@ -744,19 +1038,9 @@ body[data-active="plantao"] .nav-pill {
     -4px 6px 12px rgba(8, 14, 24, 0.18),
     inset 1px 0 0 rgba(255, 255, 255, 0.14),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transform: rotateY(-8deg) rotateX(2deg);
-  transition: transform 0.6s var(--ease-editorial), box-shadow 0.6s var(--ease-editorial);
+  transform: rotateY(-6deg) rotateX(2deg);
 }
 
-.book-mockup:hover {
-  transform: rotateY(-3deg) rotateX(1deg) translateY(-4px);
-  box-shadow:
-    -18px 28px 48px rgba(8, 14, 24, 0.34),
-    -5px 8px 16px rgba(8, 14, 24, 0.2),
-    inset 1px 0 0 rgba(255, 255, 255, 0.16);
-}
-
-/* Efeito sutil de lombada */
 .book-spine {
   position: absolute;
   top: 0;
@@ -768,7 +1052,6 @@ body[data-active="plantao"] .nav-pill {
   pointer-events: none;
 }
 
-/* Vinco da capa dura */
 .book-crease {
   position: absolute;
   top: 0;
@@ -780,6 +1063,8 @@ body[data-active="plantao"] .nav-pill {
 }
 
 .book-cover-content {
+  position: relative;
+  z-index: 2;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -848,16 +1133,16 @@ body[data-active="plantao"] .nav-pill {
 
 .midia-header {
   max-width: 600px;
-  margin-bottom: clamp(24px, 4vh, 42px);
+  margin-bottom: clamp(18px, 3vh, 32px);
 }
 
 .midia-header .section-title {
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .midia-subtitle {
-  font-size: 0.96rem;
-  line-height: 1.7;
+  font-size: 0.94rem;
+  line-height: 1.65;
   color: var(--text-muted);
 }
 
@@ -865,7 +1150,8 @@ body[data-active="plantao"] .nav-pill {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  gap: clamp(20px, 3.6vw, 48px);
+  gap: clamp(28px, 5vw, 72px);
+  perspective: 1100px;
 }
 
 .magazine-card {
@@ -876,16 +1162,12 @@ body[data-active="plantao"] .nav-pill {
 }
 
 .magazine-frame {
-  height: clamp(240px, 44vh, 400px);
+  height: clamp(220px, 40vh, 370px);
   aspect-ratio: 4 / 5;
   overflow: hidden;
   border-radius: 3px;
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.12);
   background-color: var(--surface);
-}
-
-.magazine-cover--event {
-  object-position: 52% 45%;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -898,18 +1180,56 @@ body[data-active="plantao"] .nav-pill {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.65s var(--ease-editorial);
+  transition: transform 0.65s var(--ease-kinetic);
 }
 
 .magazine-card:hover .magazine-cover {
-  transform: scale(1.035);
+  transform: scale(1.03);
 }
 
 .magazine-caption {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--text-muted);
+  transition: color 0.3s ease;
+}
+
+.magazine-card:hover .magazine-caption {
+  color: var(--text);
+}
+
+/* Destaque Editorial Abaixo das Revistas */
+.midia-highlight {
+  width: 100%;
+  max-width: 760px;
+  margin-top: clamp(20px, 3.2vh, 32px);
+  padding-top: clamp(16px, 2.4vh, 24px);
+  border-top: 1px solid var(--hairline);
+}
+
+.midia-highlight-link {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  transition: color 0.3s ease;
+}
+
+.midia-highlight-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.midia-highlight-link:hover {
+  color: var(--text);
 }
 
 /* ==========================================================================
@@ -946,13 +1266,19 @@ body[data-active="plantao"] .nav-pill {
 .btn-pill--whatsapp {
   background-color: var(--pill-bg);
   color: var(--pill-text);
+  border: 1px solid var(--pill-bg);
   padding: 18px 36px;
   font-size: 0.78rem;
   letter-spacing: 0.14em;
 }
 
+.btn-pill--whatsapp::before {
+  background-color: var(--pill-fill);
+}
+
 .btn-pill--whatsapp:hover {
-  background-color: var(--pill-hover-bg);
+  color: var(--pill-fill-text);
+  border-color: var(--pill-fill);
 }
 
 .btn-pill--whatsapp-outline {
@@ -964,10 +1290,13 @@ body[data-active="plantao"] .nav-pill {
   letter-spacing: 0.14em;
 }
 
+.btn-pill--whatsapp-outline::before {
+  background-color: var(--pill-outline-fill);
+}
+
 .btn-pill--whatsapp-outline:hover {
-  background-color: var(--pill-outline-hover-bg);
-  color: var(--pill-outline-hover-text);
-  border-color: var(--pill-outline-hover-bg);
+  color: var(--pill-outline-fill-text);
+  border-color: var(--pill-outline-fill);
 }
 
 .plantao-meta {
@@ -981,7 +1310,7 @@ body[data-active="plantao"] .nav-pill {
 }
 
 .meta-link {
-  transition: color 0.25s ease, opacity 0.25s ease;
+  transition: color 0.25s ease;
 }
 
 .meta-link:hover {
@@ -997,7 +1326,53 @@ body[data-active="plantao"] .nav-pill {
 }
 
 /* ==========================================================================
-   RESPONSIVIDADE (MOBILE E TABLET)
+   6. CONTADOR MINIMALISTA DE SEÇÃO (DESKTOP)
+   ========================================================================== */
+
+.screen-counter {
+  position: fixed;
+  right: clamp(24px, 4.5vw, 64px);
+  bottom: 28px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 300;
+  letter-spacing: 0.16em;
+  opacity: 0.55;
+  pointer-events: none;
+  transition: color 0.45s var(--ease-editorial);
+}
+
+body[data-active="inicio"] .screen-counter {
+  color: var(--hero-text);
+}
+
+body:not([data-active="inicio"]) .screen-counter {
+  color: var(--text);
+}
+
+.counter-window {
+  display: inline-block;
+  overflow: hidden;
+  height: 1.2em;
+  line-height: 1.2em;
+}
+
+.counter-current {
+  display: inline-block;
+  transition: transform 0.35s var(--ease-kinetic), opacity 0.25s ease;
+}
+
+.counter-current.is-changing {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+/* ==========================================================================
+   RESPONSIVIDADE (MOBILE E TABLET — 100DVH)
    ========================================================================== */
 
 @media (max-width: 899px) {
@@ -1005,7 +1380,8 @@ body[data-active="plantao"] .nav-pill {
     --header-h: 64px;
   }
 
-  .desktop-nav {
+  .desktop-nav,
+  .screen-counter {
     display: none;
   }
 
@@ -1046,20 +1422,20 @@ body[data-active="plantao"] .nav-pill {
   }
 
   .section-title {
-    font-size: clamp(1.55rem, 6.2vw, 2.1rem);
-    margin-bottom: 14px;
+    font-size: clamp(1.5rem, 6vw, 2.05rem);
+    margin-bottom: 12px;
   }
 
   .lead-text,
   .body-text,
   .midia-subtitle,
   .plantao-subtitle {
-    font-size: 0.88rem;
-    line-height: 1.62;
+    font-size: 0.86rem;
+    line-height: 1.58;
   }
 
   .action-row {
-    margin-top: 20px;
+    margin-top: 18px;
   }
 
   .btn-pill {
@@ -1070,7 +1446,7 @@ body[data-active="plantao"] .nav-pill {
   /* 1. Capa Mobile */
   .inicio-grid {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 18px;
     text-align: center;
   }
 
@@ -1095,7 +1471,7 @@ body[data-active="plantao"] .nav-pill {
   /* 2. Sobre Mobile */
   .sobre-grid {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 16px;
   }
 
   .sobre-media {
@@ -1103,9 +1479,9 @@ body[data-active="plantao"] .nav-pill {
   }
 
   .editorial-photo-frame {
-    width: min(190px, 48vw);
+    width: min(176px, 44vw);
     aspect-ratio: 4 / 5;
-    max-height: 28dvh;
+    max-height: 25dvh;
     margin: 0 auto;
   }
 
@@ -1118,27 +1494,27 @@ body[data-active="plantao"] .nav-pill {
   }
 
   .highlights-strip {
-    margin-top: 20px;
-    padding-top: 16px;
+    margin-top: 16px;
+    padding-top: 14px;
     justify-content: center;
-    gap: 16px;
+    gap: 14px;
   }
 
   .highlight-value {
-    font-size: 1.05rem;
+    font-size: 1rem;
   }
 
   .highlight-label {
-    font-size: 0.62rem;
+    font-size: 0.6rem;
   }
 
   .highlight-sep {
-    height: 22px;
+    height: 20px;
   }
 
   /* 3. Atuação Mobile */
   .atuacao-header {
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     text-align: center;
   }
 
@@ -1149,29 +1525,29 @@ body[data-active="plantao"] .nav-pill {
   .practice-item,
   .practice-item:nth-child(odd),
   .practice-item:nth-child(even) {
-    padding: 13px 0;
+    padding: 11px 0;
     border-right: none;
   }
 
   .practice-index {
-    font-size: 0.78rem;
-    margin-bottom: 4px;
+    font-size: 0.7rem;
+    margin-bottom: 3px;
   }
 
   .practice-title {
-    font-size: 1.18rem;
-    margin-bottom: 4px;
+    font-size: 1.12rem;
+    margin-bottom: 3px;
   }
 
   .practice-desc {
-    font-size: 0.82rem;
-    line-height: 1.5;
+    font-size: 0.8rem;
+    line-height: 1.48;
   }
 
   /* 4. Obra Mobile */
   .obra-grid {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 18px;
     text-align: center;
   }
 
@@ -1190,13 +1566,13 @@ body[data-active="plantao"] .nav-pill {
   }
 
   .book-mockup {
-    width: min(176px, 44vw);
-    padding: 20px 16px 18px 26px;
+    width: min(170px, 42vw);
+    padding: 18px 14px 16px 24px;
     transform: rotateY(-5deg) rotateX(1deg);
   }
 
   .book-author {
-    font-size: 0.5rem;
+    font-size: 0.48rem;
   }
 
   .book-title-group {
@@ -1204,15 +1580,15 @@ body[data-active="plantao"] .nav-pill {
   }
 
   .book-title {
-    font-size: 0.98rem;
+    font-size: 0.94rem;
   }
 
   .book-subtitle {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
   }
 
   .book-publisher {
-    font-size: 0.5rem;
+    font-size: 0.48rem;
   }
 
   /* 5. Mídia Mobile */
@@ -1223,7 +1599,7 @@ body[data-active="plantao"] .nav-pill {
   .magazines-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    gap: 14px;
     width: 100%;
     max-width: 340px;
   }
@@ -1232,29 +1608,29 @@ body[data-active="plantao"] .nav-pill {
     gap: 8px;
   }
 
-  .magazine-card--event {
-    grid-column: 1 / -1;
-  }
-
   .magazine-frame {
     width: 100%;
     height: auto;
-    max-height: 28dvh;
-  }
-
-  .magazine-card--event .magazine-frame {
-    aspect-ratio: 16 / 9;
-    max-height: 22dvh;
+    max-height: 30dvh;
   }
 
   .magazine-caption {
-    font-size: 0.6rem;
-    letter-spacing: 0.12em;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+  }
+
+  .midia-highlight {
+    margin-top: 18px;
+    padding-top: 14px;
+  }
+
+  .midia-highlight-link {
+    font-size: 0.78rem;
   }
 
   /* 6. Plantão 24h Mobile */
   .plantao-actions {
-    margin-top: 28px;
+    margin-top: 26px;
     flex-direction: column;
     width: 100%;
     max-width: 300px;
@@ -1269,7 +1645,20 @@ body[data-active="plantao"] .nav-pill {
   }
 
   .plantao-meta {
-    margin-top: 32px;
+    margin-top: 30px;
     font-size: 0.72rem;
+  }
+}
+
+/* Respeito a preferência de movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-item,
+  .reveal-fade,
+  .reveal-media,
+  .reveal-media img {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    clip-path: none !important;
   }
 }

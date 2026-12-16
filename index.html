@@ -4,13 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Marcus Costa | Advocacia Criminal Especializada — OAB/AP 4106</title>
-  <meta name="description" content="Marcus Costa (OAB/AP 4106). Advocacia Criminal Especializada com mais de oito anos dedicados à defesa da liberdade individual, Habeas Corpus, Audiência de Custódia e Tribunais Superiores." />
+  <meta name="description" content="Marcus Costa (OAB/AP 4106). Advocacia Criminal Especializada com mais de oito anos dedicados à defesa da liberdade individual, Habeas Corpus, Audiência de Custódia e atuação nos Tribunais Superiores." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body data-active="inicio">
+
+  <!-- Textura Editorial (Film Grain) -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Iluminação Ambiente Sutil -->
+  <div class="ambient-glow" id="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Cursor Editorial Personalizado (Desktop) -->
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true">
+    <span class="cursor-ring-label" id="cursor-ring-label">VER ↗</span>
+  </div>
 
   <!-- Tela de Carregamento Personalizada -->
   <div id="preloader" class="preloader" aria-hidden="true">
@@ -27,15 +39,20 @@
         MARCUS COSTA
       </button>
 
-      <nav class="desktop-nav" aria-label="Navegação principal">
-        <button type="button" class="nav-link" data-target="sobre">SOBRE</button>
-        <span class="nav-dot" aria-hidden="true">&middot;</span>
-        <button type="button" class="nav-link" data-target="atuacao">ATUAÇÃO</button>
-        <span class="nav-dot" aria-hidden="true">&middot;</span>
-        <button type="button" class="nav-link" data-target="obra">OBRA</button>
-        <span class="nav-dot" aria-hidden="true">&middot;</span>
-        <button type="button" class="nav-link" data-target="midia">MÍDIA</button>
-        <button type="button" class="nav-pill" data-target="plantao">PLANTÃO 24H</button>
+      <nav class="desktop-nav" id="desktop-nav" aria-label="Navegação principal">
+        <div class="nav-links-group" id="nav-links-group">
+          <button type="button" class="nav-link" data-target="sobre">SOBRE</button>
+          <span class="nav-dot" aria-hidden="true">&middot;</span>
+          <button type="button" class="nav-link" data-target="atuacao">ATUAÇÃO</button>
+          <span class="nav-dot" aria-hidden="true">&middot;</span>
+          <button type="button" class="nav-link" data-target="obra">OBRA</button>
+          <span class="nav-dot" aria-hidden="true">&middot;</span>
+          <button type="button" class="nav-link" data-target="midia">MÍDIA</button>
+          <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
+        </div>
+        <button type="button" class="nav-pill magnetic-btn" data-target="contato">
+          <span class="btn-label">PLANTÃO 24H</span>
+        </button>
       </nav>
 
       <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobile-drawer">
@@ -53,7 +70,7 @@
       <button type="button" class="mobile-nav-link" data-target="atuacao">Atuação</button>
       <button type="button" class="mobile-nav-link" data-target="obra">Obra</button>
       <button type="button" class="mobile-nav-link" data-target="midia">Mídia</button>
-      <button type="button" class="mobile-nav-pill" data-target="plantao">PLANTÃO 24H</button>
+      <button type="button" class="mobile-nav-pill" data-target="contato">PLANTÃO 24H</button>
     </nav>
     <div class="mobile-drawer-footer">
       <span>OAB/AP 4106</span>
@@ -67,22 +84,30 @@
     <section class="screen screen--inicio is-active" id="screen-inicio" data-screen="inicio" aria-label="Início">
       <div class="screen-container inicio-grid">
         <div class="inicio-copy">
-          <p class="eyebrow eyebrow--light">OAB/AP 4106</p>
-          <h1 class="display-title display-title--light">
-            ADVOCACIA CRIMINAL ESPECIALIZADA
-          </h1>
-          <p class="lead-text lead-text--light">
-            Mais de oito anos dedicados à defesa da liberdade individual, Habeas Corpus, Audiência de Custódia e atuação nos Tribunais Superiores.
-          </p>
-          <div class="action-row">
-            <button type="button" class="btn-pill btn-pill--hero" data-target="plantao">
-              ATENDIMENTO IMEDIATO
-            </button>
+          <div class="reveal-mask" style="--delay: 0.05s">
+            <p class="eyebrow eyebrow--light reveal-item">OAB/AP 4106</p>
+          </div>
+          <div class="reveal-mask" style="--delay: 0.14s">
+            <h1 class="display-title display-title--light reveal-item">
+              ADVOCACIA CRIMINAL ESPECIALIZADA
+            </h1>
+          </div>
+          <div class="reveal-mask" style="--delay: 0.24s">
+            <p class="lead-text lead-text--light reveal-item">
+              Mais de oito anos dedicados à defesa da liberdade individual, Habeas Corpus, Audiência de Custódia e atuação nos Tribunais Superiores.
+            </p>
+          </div>
+          <div class="action-row reveal-mask" style="--delay: 0.34s">
+            <div class="reveal-item">
+              <button type="button" class="btn-pill btn-pill--hero magnetic-btn" data-target="contato">
+                <span class="btn-label">ATENDIMENTO IMEDIATO</span>
+              </button>
+            </div>
           </div>
         </div>
 
         <div class="inicio-media">
-          <figure class="hero-portrait-frame">
+          <figure class="hero-portrait-frame reveal-media" style="--delay: 0.18s">
             <img
               src="public/images/foto-perfil.jpg"
               alt="Dr. Marcus Costa, advogado criminalista"
@@ -97,7 +122,7 @@
     <section class="screen screen--sobre" id="screen-sobre" data-screen="sobre" aria-label="Sobre">
       <div class="screen-container sobre-grid">
         <div class="sobre-media">
-          <figure class="editorial-photo-frame">
+          <figure class="editorial-photo-frame reveal-media" style="--delay: 0.12s">
             <img
               src="public/images/foto-palestra.jpg"
               alt="Marcus Costa palestrando sobre Audiência de Custódia"
@@ -107,25 +132,31 @@
         </div>
 
         <div class="sobre-copy">
-          <h2 class="section-title">A TRAJETÓRIA</h2>
-          <p class="body-text">
-            Na advocacia criminal, cada caso exige análise própria, estratégia e domínio técnico. Com mais de oito anos de atuação como criminalista, Marcus Costa construiu uma carreira pautada pela defesa rigorosa das garantias fundamentais. Além da atuação privada em demandas complexas perante o STJ e o STF, exerce a função de Subprocurador de Procuradoria Geral, unindo visão institucional e precisão processual em cada defesa.
-          </p>
+          <div class="reveal-mask" style="--delay: 0.08s">
+            <h2 class="section-title reveal-item">A TRAJETÓRIA</h2>
+          </div>
+          <div class="reveal-mask" style="--delay: 0.18s">
+            <p class="body-text reveal-item">
+              Na advocacia criminal, cada caso exige análise própria, estratégia e domínio técnico. Com mais de oito anos de atuação como criminalista, Marcus Costa amadureceu sua prática em parcerias estratégicas até fundar sua própria banca, que hoje caminha para cinco anos de atuação consolidada. Além da defesa privada em demandas complexas perante o TJAP, STJ e STF, integra a Comissão Especial Nacional de Integração da Advocacia com o STJ e atua como Subprocurador de Procuradoria Geral.
+            </p>
+          </div>
 
-          <div class="highlights-strip" aria-label="Destaques da trajetória">
-            <div class="highlight-item">
-              <span class="highlight-value">+8 Anos</span>
-              <span class="highlight-label">de Experiência</span>
-            </div>
-            <span class="highlight-sep" aria-hidden="true"></span>
-            <div class="highlight-item">
-              <span class="highlight-value">STJ e STF</span>
-              <span class="highlight-label">Tribunais Superiores</span>
-            </div>
-            <span class="highlight-sep" aria-hidden="true"></span>
-            <div class="highlight-item">
-              <span class="highlight-value">Subprocurador</span>
-              <span class="highlight-label">de PG</span>
+          <div class="reveal-mask" style="--delay: 0.28s">
+            <div class="highlights-strip reveal-item" aria-label="Destaques da trajetória">
+              <div class="highlight-item">
+                <span class="highlight-value">+8 Anos</span>
+                <span class="highlight-label">de Atuação</span>
+              </div>
+              <span class="highlight-sep" aria-hidden="true"></span>
+              <div class="highlight-item">
+                <span class="highlight-value">STJ e STF</span>
+                <span class="highlight-label">Tribunais Superiores</span>
+              </div>
+              <span class="highlight-sep" aria-hidden="true"></span>
+              <div class="highlight-item">
+                <span class="highlight-value">Comissão Nacional</span>
+                <span class="highlight-label">STJ</span>
+              </div>
             </div>
           </div>
         </div>
@@ -136,39 +167,41 @@
     <section class="screen screen--atuacao" id="screen-atuacao" data-screen="atuacao" aria-label="Atuação">
       <div class="screen-container atuacao-wrap">
         <header class="atuacao-header">
-          <h2 class="section-title">ÁREAS DE ATUAÇÃO</h2>
+          <div class="reveal-mask" style="--delay: 0.05s">
+            <h2 class="section-title reveal-item">ÁREAS DE ATUAÇÃO</h2>
+          </div>
         </header>
 
         <div class="practice-grid">
-          <article class="practice-item">
+          <article class="practice-item reveal-fade" style="--delay: 0.12s">
             <span class="practice-index">01</span>
-            <h3 class="practice-title">Audiência de Custódia</h3>
+            <h3 class="practice-title">Operações da Polícia Federal e Repercussão</h3>
             <p class="practice-desc">
-              Atuação técnica e imediata no momento mais decisivo para a análise da prisão e proteção da liberdade individual.
+              Defesa técnica em operações complexas e casos de grande repercussão social, com foco na revogação de prisões e preservação da liberdade.
             </p>
           </article>
 
-          <article class="practice-item">
+          <article class="practice-item reveal-fade" style="--delay: 0.20s">
             <span class="practice-index">02</span>
-            <h3 class="practice-title">Habeas Corpus</h3>
+            <h3 class="practice-title">Audiência de Custódia e Habeas Corpus</h3>
             <p class="practice-desc">
-              Medidas estratégicas elaboradas sob medida para garantir o direito de locomoção diante de ilegalidades e constrangimentos.
+              Atuação imediata em flagrantes e medidas estratégicas perante o TJAP, STJ e STF para garantir o direito de locomoção.
             </p>
           </article>
 
-          <article class="practice-item">
+          <article class="practice-item reveal-fade" style="--delay: 0.28s">
             <span class="practice-index">03</span>
-            <h3 class="practice-title">Tribunais Superiores</h3>
+            <h3 class="practice-title">Tribunal do Júri e Ações Penais</h3>
             <p class="practice-desc">
-              Sustentação oral, recursos especializados e acompanhamento estratégico perante o STJ e o STF.
+              Defesa combativa em plenário do Tribunal do Júri e condução estratégica de processos penais complexos, com histórico de absolvições.
             </p>
           </article>
 
-          <article class="practice-item">
+          <article class="practice-item reveal-fade" style="--delay: 0.36s">
             <span class="practice-index">04</span>
-            <h3 class="practice-title">Palestras e Educação Jurídica</h3>
+            <h3 class="practice-title">Restituição de Bens e Valores</h3>
             <p class="practice-desc">
-              Produção intelectual e compartilhamento de prática em Direito Penal e Processo Penal com estudantes e profissionais.
+              Atuação voltada ao desbloqueio de contas bancárias e restituição de veículos e bens apreendidos em investigações.
             </p>
           </article>
         </div>
@@ -179,21 +212,43 @@
     <section class="screen screen--obra" id="screen-obra" data-screen="obra" aria-label="Obra">
       <div class="screen-container obra-grid">
         <div class="obra-copy">
-          <p class="eyebrow">PUBLICAÇÃO &middot; EDITORA VISEU</p>
-          <h2 class="section-title">AUDIÊNCIA DE CUSTÓDIA: QUESTÕES PRÁTICAS</h2>
-          <p class="body-text">
-            Lançada na Sede Histórica da OAB, a obra reúne a experiência prática de quem atua diariamente na linha de frente do Processo Penal. Um guia direto sobre os caminhos jurídicos e a preservação de garantias fundamentais na audiência de custódia.
-          </p>
-          <div class="action-row">
-            <button type="button" class="btn-pill btn-pill--solid" data-target="plantao">
-              FALAR SOBRE A OBRA
-            </button>
+          <div class="reveal-mask" style="--delay: 0.06s">
+            <p class="eyebrow reveal-item">PUBLICAÇÃO &middot; EDITORA VISEU</p>
+          </div>
+          <div class="reveal-mask" style="--delay: 0.14s">
+            <h2 class="section-title reveal-item">AUDIÊNCIA DE CUSTÓDIA: QUESTÕES PRÁTICAS</h2>
+          </div>
+          <div class="reveal-mask" style="--delay: 0.24s">
+            <p class="body-text reveal-item">
+              Fruto de quase uma década de estudo e prática desde a graduação, a obra é publicada pela Editora Viseu e foi lançada na Sede Histórica da OAB. Um guia técnico e direto sobre os caminhos jurídicos e a preservação das garantias fundamentais na audiência de custódia.
+            </p>
+          </div>
+          <div class="action-row reveal-mask" style="--delay: 0.34s">
+            <div class="reveal-item">
+              <a
+                href="LINK_DO_LIVRO_AQUI"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-pill btn-pill--solid magnetic-btn"
+              >
+                <span class="btn-label">ADQUIRIR EXEMPLAR ↗</span>
+              </a>
+            </div>
           </div>
         </div>
 
         <div class="obra-showcase">
-          <div class="book-stage" aria-label="Capa do livro Audiência de Custódia: Questões Práticas">
-            <div class="book-mockup">
+          <a
+            href="LINK_DO_LIVRO_AQUI"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="book-stage reveal-fade"
+            style="--delay: 0.18s"
+            data-cursor="view"
+            aria-label="Adquirir o livro Audiência de Custódia: Questões Práticas"
+          >
+            <div class="book-mockup tilt-card" data-tilt-max="7">
+              <div class="specular-glare" aria-hidden="true"></div>
               <div class="book-spine" aria-hidden="true"></div>
               <div class="book-crease" aria-hidden="true"></div>
               <div class="book-cover-content">
@@ -207,7 +262,7 @@
                 <p class="book-publisher">Editora Viseu</p>
               </div>
             </div>
-          </div>
+          </a>
         </div>
       </div>
     </section>
@@ -216,78 +271,106 @@
     <section class="screen screen--midia" id="screen-midia" data-screen="midia" aria-label="Mídia">
       <div class="screen-container midia-wrap">
         <header class="midia-header">
-          <h2 class="section-title">RECONHECIMENTO EDITORIAL</h2>
-          <p class="midia-subtitle">
-            Presença na imprensa jurídica pela atuação estratégica no Direito Criminal e pela produção de conhecimento.
-          </p>
+          <div class="reveal-mask" style="--delay: 0.05s">
+            <h2 class="section-title reveal-item">RECONHECIMENTO EDITORIAL</h2>
+          </div>
+          <div class="reveal-mask" style="--delay: 0.14s">
+            <p class="midia-subtitle reveal-item">
+              Presença na imprensa jurídica pela atuação estratégica no Direito Criminal e pela produção de conhecimento.
+            </p>
+          </div>
         </header>
 
         <div class="magazines-grid">
-          <figure class="magazine-card">
-            <div class="magazine-frame">
+          <a
+            href="LINK_NEWTIME_AQUI"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="magazine-card reveal-fade"
+            style="--delay: 0.20s"
+            data-cursor="view"
+          >
+            <div class="magazine-frame tilt-card" data-tilt-max="7">
+              <div class="specular-glare" aria-hidden="true"></div>
               <img
                 src="public/images/revista-newtime.png"
                 alt="Capa da revista New Time Nacional Volume 02 com Dr. Marcus Vinicius"
                 class="magazine-cover"
               />
             </div>
-            <figcaption class="magazine-caption">New Time Nacional &middot; Vol. 02</figcaption>
-          </figure>
+            <span class="magazine-caption">New Time Nacional &middot; Vol. 02 ↗</span>
+          </a>
 
-          <figure class="magazine-card">
-            <div class="magazine-frame">
+          <a
+            href="LINK_INTERACAO_AQUI"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="magazine-card reveal-fade"
+            style="--delay: 0.28s"
+            data-cursor="view"
+          >
+            <div class="magazine-frame tilt-card" data-tilt-max="7">
+              <div class="specular-glare" aria-hidden="true"></div>
               <img
                 src="public/images/revista-interacao.png"
                 alt="Capa da revista Interação Jurídica Volume 08 com Marcus Vinicius"
                 class="magazine-cover"
               />
             </div>
-            <figcaption class="magazine-caption">Interação Jurídica &middot; Vol. 08</figcaption>
-          </figure>
+            <span class="magazine-caption">Interação Jurídica &middot; Vol. 08 ↗</span>
+          </a>
+        </div>
 
-          <figure class="magazine-card magazine-card--event">
-            <div class="magazine-frame">
-              <img
-                src="public/images/foto-salvador.jpg"
-                alt="Marcus Costa em evento jurídico nacional no Centro de Convenções Salvador"
-                class="magazine-cover magazine-cover--event"
-              />
-            </div>
-            <figcaption class="magazine-caption">Evento Jurídico &middot; Salvador</figcaption>
-          </figure>
+        <div class="midia-highlight reveal-fade" style="--delay: 0.36s">
+          <a
+            href="LINK_NOTICIA_STJ_AQUI"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="midia-highlight-link"
+            data-cursor="view"
+          >
+            <span class="midia-highlight-tag">DESTAQUE &middot;</span>
+            <span class="midia-highlight-text">Nomeação para a Comissão Especial Nacional de Integração da Advocacia com o STJ ↗</span>
+          </a>
         </div>
       </div>
     </section>
 
     <!-- 6. TELA PLANTÃO 24H (CONTATO) -->
-    <section class="screen screen--plantao" id="screen-plantao" data-screen="plantao" aria-label="Plantão 24 horas">
+    <section class="screen screen--contato" id="screen-contato" data-screen="contato" aria-label="Plantão 24 horas">
       <div class="screen-container plantao-wrap">
-        <p class="eyebrow">ATENDIMENTO SIGILOSO E ESTRATÉGICO</p>
-        <h2 class="section-title plantao-title">PLANTÃO CRIMINAL 24 HORAS</h2>
-        <p class="plantao-subtitle">
-          Suporte imediato em situações de urgência, prisões em flagrante e medidas emergenciais.
-        </p>
+        <div class="reveal-mask" style="--delay: 0.05s">
+          <p class="eyebrow reveal-item">ATENDIMENTO SIGILOSO E ESTRATÉGICO</p>
+        </div>
+        <div class="reveal-mask" style="--delay: 0.14s">
+          <h2 class="section-title plantao-title reveal-item">PLANTÃO CRIMINAL 24 HORAS</h2>
+        </div>
+        <div class="reveal-mask" style="--delay: 0.22s">
+          <p class="plantao-subtitle reveal-item">
+            Suporte imediato em situações de urgência, prisões em flagrante e medidas emergenciais.
+          </p>
+        </div>
 
-        <div class="plantao-actions">
+        <div class="plantao-actions reveal-fade" style="--delay: 0.30s">
           <a
-            href="https://wa.me/5596981260264"
+            href="https://wa.me/5596981260264?text=Ol%C3%A1%2C%20Dr.%20Marcus.%20Vim%20pelo%20site%20e%20preciso%20de%20atendimento%20jur%C3%ADdico%20criminal."
             target="_blank"
             rel="noopener noreferrer"
-            class="btn-pill btn-pill--whatsapp"
+            class="btn-pill btn-pill--whatsapp magnetic-btn"
           >
-            WhatsApp (96) 98126-0264
+            <span class="btn-label">WhatsApp (96) 98126-0264</span>
           </a>
           <a
-            href="https://wa.me/5596984037427"
+            href="https://wa.me/5596984037427?text=Ol%C3%A1%2C%20Dr.%20Marcus.%20Vim%20pelo%20site%20e%20preciso%20de%20atendimento%20jur%C3%ADdico%20criminal."
             target="_blank"
             rel="noopener noreferrer"
-            class="btn-pill btn-pill--whatsapp-outline"
+            class="btn-pill btn-pill--whatsapp-outline magnetic-btn"
           >
-            WhatsApp (96) 98403-7427
+            <span class="btn-label">WhatsApp (96) 98403-7427</span>
           </a>
         </div>
 
-        <footer class="plantao-meta">
+        <footer class="plantao-meta reveal-fade" style="--delay: 0.38s">
           <a
             href="https://instagram.com/_marcuscostaa"
             target="_blank"
@@ -303,6 +386,15 @@
     </section>
 
   </main>
+
+  <!-- Indicador Minimalista de Seção (Desktop) -->
+  <aside class="screen-counter" aria-label="Indicador de seção">
+    <span class="counter-window">
+      <span class="counter-current" id="counter-current">01</span>
+    </span>
+    <span class="counter-divider">/</span>
+    <span class="counter-total">06</span>
+  </aside>
 
   <script src="script.js"></script>
 </body>
