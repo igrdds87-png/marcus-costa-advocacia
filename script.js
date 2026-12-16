@@ -235,69 +235,11 @@
      2. LIVRO 3D INTERATIVO REAL NA ABA OBRA (THREE.JS + CANVAS 2D TEXTURE)
      ======================================================================== */
 
-  function createFrontCoverTexture() {
-    const c = document.createElement('canvas');
-    c.width = 1024;
-    c.height = 1536;
-    const ctx = c.getContext('2d');
-
-    // Fundo azul marinho quase preto (#0B1628) com leve gradiente editorial
-    const grad = ctx.createLinearGradient(0, 0, c.width, c.height);
-    grad.addColorStop(0, '#12223B');
-    grad.addColorStop(0.5, '#0B1628');
-    grad.addColorStop(1, '#070F1C');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, c.width, c.height);
-
-    // Vinco sutil da lombada à esquerda
-    const crease = ctx.createLinearGradient(0, 0, 72, 0);
-    crease.addColorStop(0, 'rgba(255,255,255,0.08)');
-    crease.addColorStop(0.45, 'rgba(0,0,0,0.38)');
-    crease.addColorStop(0.55, 'rgba(255,255,255,0.05)');
-    crease.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = crease;
-    ctx.fillRect(0, 0, 72, c.height);
-
-    // Filete minimalista prateado interno
-    ctx.strokeStyle = 'rgba(184, 196, 212, 0.28)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(96, 86, c.width - 156, c.height - 172);
-
-    const centerX = c.width / 2 + 16;
-    ctx.textAlign = 'center';
-
-    // Autor no topo
-    ctx.fillStyle = 'rgba(240, 239, 234, 0.78)';
-    ctx.font = '300 28px Inter, sans-serif';
-    ctx.fillText('MARCUS VINÍCIUS', centerX, 240);
-    ctx.fillText('VASCONCELOS DA COSTA', centerX, 282);
-
-    // Linha horizontal prateada acima do título
-    ctx.fillStyle = 'rgba(184, 196, 212, 0.5)';
-    ctx.fillRect(centerX - 64, 560, 128, 2);
-
-    // Título serifado
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '400 84px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText('AUDIÊNCIA', centerX, 680);
-    ctx.fillText('DE CUSTÓDIA', centerX, 772);
-
-    // Subtítulo em itálico
-    ctx.fillStyle = 'rgba(218, 226, 238, 0.9)';
-    ctx.font = 'italic 300 54px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText('Questões Práticas', centerX, 862);
-
-    // Linha horizontal prateada abaixo do subtítulo
-    ctx.fillStyle = 'rgba(184, 196, 212, 0.5)';
-    ctx.fillRect(centerX - 64, 926, 128, 2);
-
-    // Selo Editora Viseu na base
-    ctx.fillStyle = 'rgba(184, 196, 212, 0.65)';
-    ctx.font = '400 24px Inter, sans-serif';
-    ctx.fillText('EDITORA VISEU', centerX, 1360);
-
-    const tex = new THREE.CanvasTexture(c);
+  function loadFrontCoverTexture() {
+    const loader = new THREE.TextureLoader();
+    const tex = loader.load('public/images/capa-livro.jpg');
     tex.anisotropy = 8;
+    tex.encoding = THREE.sRGBEncoding;
     return tex;
   }
 
@@ -308,8 +250,8 @@
     const ctx = c.getContext('2d');
 
     const grad = ctx.createLinearGradient(0, 0, c.width, c.height);
-    grad.addColorStop(0, '#0E1C32');
-    grad.addColorStop(1, '#070F1C');
+    grad.addColorStop(0, '#1C1D20');
+    grad.addColorStop(1, '#0D0E10');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, c.width, c.height);
 
@@ -338,7 +280,7 @@
     c.height = 1536;
     const ctx = c.getContext('2d');
 
-    ctx.fillStyle = '#091323';
+    ctx.fillStyle = '#111214';
     ctx.fillRect(0, 0, c.width, c.height);
 
     ctx.fillStyle = 'rgba(184, 196, 212, 0.3)';
@@ -417,11 +359,11 @@
     const pagesTex = createPagesTexture();
     const pagesMat = new THREE.MeshStandardMaterial({ map: pagesTex, roughness: 0.85, metalness: 0.02 });
     const frontMat = new THREE.MeshPhysicalMaterial({
-      map: createFrontCoverTexture(),
-      roughness: 0.52,
-      metalness: 0.08,
-      clearcoat: 0.22,
-      clearcoatRoughness: 0.45
+      map: loadFrontCoverTexture(),
+      roughness: 0.45,
+      metalness: 0.05,
+      clearcoat: 0.25,
+      clearcoatRoughness: 0.4
     });
     const backMat = new THREE.MeshPhysicalMaterial({
       map: createBackCoverTexture(),
@@ -529,11 +471,9 @@
       renderer.render(scene, camera);
     }
 
-    // Atualiza texturas quando as fontes carregarem
+    // Atualiza texturas de texto quando as fontes carregarem
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
-        frontMat.map = createFrontCoverTexture();
-        frontMat.needsUpdate = true;
         backMat.map = createBackCoverTexture();
         backMat.needsUpdate = true;
         spineMat.map = createSpineTexture();
