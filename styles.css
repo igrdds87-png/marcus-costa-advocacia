@@ -106,6 +106,17 @@ img {
   display: block;
 }
 
+#webgl-transition {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 85;
+  pointer-events: none;
+  visibility: hidden;
+  display: block;
+}
+
 .film-grain {
   position: fixed;
   inset: 0;
@@ -769,6 +780,38 @@ body:not([data-active="inicio"]) .nav-pill:hover {
 .practice-item {
   padding: clamp(18px, 2.6vh, 30px) clamp(16px, 2.6vw, 34px);
   border-top: 1px solid var(--hairline);
+  transition: filter 0.4s var(--ease-editorial), opacity 0.4s var(--ease-editorial), transform 0.45s var(--ease-kinetic);
+}
+
+/* Número gigante de fundo na aba Atuação */
+.atuacao-bg-num {
+  position: absolute;
+  top: 50%;
+  left: 58%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: clamp(16rem, 34vw, 32rem);
+  line-height: 1;
+  color: var(--text);
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  will-change: transform, opacity;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .practice-grid.has-focus .practice-item {
+    filter: blur(4px);
+    opacity: 0.28;
+  }
+
+  .practice-grid.has-focus .practice-item.is-focused {
+    filter: blur(0px);
+    opacity: 1;
+    transform: translateX(6px);
+  }
 }
 
 .practice-item:nth-child(odd) {

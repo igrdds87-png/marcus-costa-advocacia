@@ -28,6 +28,7 @@
   let currentScreenId = 'inicio';
   let isTransitioning = false;
   let webglBgController = null;
+  let webglTransitionController = null;
   let book3DController = null;
 
   /* ========================================================================
@@ -227,6 +228,182 @@
             isRunning = false;
           }
         }
+      }
+    };
+  }
+
+  /* ========================================================================
+     1B. TRANSIÇÃO DE TINTA ORGÂNICA ENTRE TELAS (WEBGL MASK WIPE)
+     ======================================================================== */
+
+  function initWebGLTransition() {
+    const canvas = document.getElementById('webgl-transition');
+    if (!canvas || !hasTHREE) return null;
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+    } catch (e) {
+      return null;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+    const uniforms = {
+      uProgress: { value: 0.0 },
+      uReveal: { value: 0.0 },
+      uTime: { value: 0.0 },
+      uSeed: { value: 1.0 },
+      uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
+    };
+
+    const vertexShader = `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = vec4(position, 1.0);
+      }
+    `;
+
+    const fragmentShader = `
+      precision highp float;
+      uniform float uProgress;
+      uniform float uReveal;
+      uniform float uTime;
+      uniform float uSeed;
+      uniform vec2 uResolution;
+      varying vec2 vUv;
+
+      vec3 permute(vec3 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
+      float snoise(vec2 v) {
+        const vec4 C = vec4(0.211324865405187, 0.366025403784439,
+                           -0.577350269189626, 0.024390243902439);
+        vec2 i  = floor(v + dot(v, C.yy));
+        vec2 x0 = v - i + dot(i, C.xx);
+        vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+        vec4 x12 = x0.xyxy + C.xxzz;
+        x12.xy -= i1;
+        i = mod(i, 289.0);
+        vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+        vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
+        m = m * m;
+        m = m * m;
+        vec3 x = 2.0 * fract(p * C.www) - 1.0;
+        vec3 h = abs(x) - 0.5;
+        vec3 ox = floor(x + 0.5);
+        vec3 a0 = x - ox;
+        m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+        vec3 g;
+        g.x = a0.x * x0.x + h.x * x0.y;
+        g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+        return 130.0 * dot(m, g);
+      }
+
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+        for (int i = 0; i < 4; i++) {
+          v += a * snoise(p);
+          p = rot * p * 2.05;
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      void main() {
+        vec2 uv = gl_FragCoord.xy / uResolution.xy;
+        float aspect = uResolution.x / uResolution.y;
+        vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
+
+        float n = fbm(p * 2.2 + vec2(uSeed * 3.1, uTime * 0.35)) * 0.5 + 0.5;
+        float radial = length(p) * 0.65;
+        float field = mix(n, radial, 0.35);
+
+        // Fase 1: Cobertura orgânica (uProgress: 0 -> 1)
+        float coverEdge = uProgress * 1.45 - 0.15;
+        float coverMask = 1.0 - smoothstep(coverEdge - 0.18, coverEdge + 0.05, field);
+
+        // Fase 2: Revelação orgânica (uReveal: 0 -> 1)
+        float revealEdge = uReveal * 1.45 - 0.15;
+        float revealMask = smoothstep(revealEdge - 0.18, revealEdge + 0.05, 1.0 - field);
+
+        float alpha = clamp(coverMask * revealMask, 0.0, 1.0);
+
+        // Cor azul marinho abissal (#07101E) com textura sutil nas bordas
+        vec3 inkColor = vec3(0.027, 0.063, 0.118) + vec3(0.03, 0.05, 0.09) * n * (1.0 - alpha);
+        gl_FragColor = vec4(inkColor, alpha);
+      }
+    `;
+
+    const material = new THREE.ShaderMaterial({
+      uniforms,
+      vertexShader,
+      fragmentShader,
+      transparent: true,
+      depthWrite: false
+    });
+
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+    scene.add(mesh);
+
+    let rafId = null;
+    const clock = new THREE.Clock();
+
+    window.addEventListener('resize', () => {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
+    });
+
+    function renderLoop() {
+      if (!isTransitioning) {
+        rafId = null;
+        return;
+      }
+      rafId = requestAnimationFrame(renderLoop);
+      uniforms.uTime.value += clock.getDelta();
+      renderer.render(scene, camera);
+    }
+
+    return {
+      play(onPeak, onComplete) {
+        uniforms.uProgress.value = 0.0;
+        uniforms.uReveal.value = 0.0;
+        uniforms.uSeed.value = Math.random() * 10.0;
+        canvas.style.visibility = 'visible';
+
+        clock.getDelta();
+        if (!rafId) renderLoop();
+
+        const tl = gsap.timeline({
+          onComplete: () => {
+            canvas.style.visibility = 'hidden';
+            if (rafId) {
+              cancelAnimationFrame(rafId);
+              rafId = null;
+            }
+            if (onComplete) onComplete();
+          }
+        });
+
+        tl.to(uniforms.uProgress, {
+          value: 1.0,
+          duration: 0.5,
+          ease: 'power3.inOut'
+        })
+          .add(() => {
+            if (onPeak) onPeak();
+          })
+          .to(uniforms.uReveal, {
+            value: 1.0,
+            duration: 0.55,
+            ease: 'power3.out'
+          });
       }
     };
   }
@@ -670,6 +847,24 @@
     if (isTransitioning) return;
     isTransitioning = true;
 
+    if (webglTransitionController) {
+      webglTransitionController.play(
+        () => {
+          prevScreen.classList.remove('is-active');
+          gsap.set(prevScreen, { visibility: 'hidden', opacity: 0, y: 0 });
+
+          nextScreen.classList.add('is-active');
+          if (window.innerWidth < 900) nextScreen.scrollTop = 0;
+          gsap.set(nextScreen, { visibility: 'visible', opacity: 1, y: 0 });
+          animateScreenIn(nextScreen);
+        },
+        () => {
+          isTransitioning = false;
+        }
+      );
+      return;
+    }
+
     const tl = gsap.timeline({
       onComplete: () => {
         isTransitioning = false;
@@ -757,6 +952,49 @@
         ryTo(0);
       });
     });
+
+    // Foco de Lente de Cinema + Número Gigante com Parallax (#atuacao)
+    const practiceGrid = document.getElementById('practice-grid');
+    const bgNum = document.getElementById('atuacao-bg-num');
+    const atuacaoScreen = document.getElementById('screen-atuacao');
+
+    if (practiceGrid && bgNum && atuacaoScreen) {
+      const practiceItems = practiceGrid.querySelectorAll('.practice-item');
+      const numXTo = gsap.quickTo(bgNum, 'x', { duration: 0.75, ease: 'power3.out' });
+      const numYTo = gsap.quickTo(bgNum, 'y', { duration: 0.75, ease: 'power3.out' });
+
+      const getTargetOpacity = () =>
+        window.matchMedia('(prefers-color-scheme: dark)').matches ? 0.055 : 0.04;
+
+      atuacaoScreen.addEventListener('mousemove', (e) => {
+        if (currentScreenId !== 'atuacao') return;
+        const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+        const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+        numXTo(nx * 28);
+        numYTo(ny * 28);
+      });
+
+      practiceItems.forEach((item) => {
+        item.addEventListener('mouseenter', () => {
+          practiceGrid.classList.add('has-focus');
+          practiceItems.forEach((el) => el.classList.toggle('is-focused', el === item));
+
+          const nextNum = item.dataset.num || '01';
+          bgNum.textContent = nextNum;
+          gsap.fromTo(
+            bgNum,
+            { yPercent: 10, opacity: 0 },
+            { yPercent: 0, opacity: getTargetOpacity(), duration: 0.45, ease: 'power3.out', overwrite: 'auto' }
+          );
+        });
+      });
+
+      practiceGrid.addEventListener('mouseleave', () => {
+        practiceGrid.classList.remove('has-focus');
+        practiceItems.forEach((el) => el.classList.remove('is-focused'));
+        gsap.to(bgNum, { opacity: 0, duration: 0.4, ease: 'power2.out', overwrite: 'auto' });
+      });
+    }
   }
 
   /* ========================================================================
@@ -859,6 +1097,7 @@
 
   // Boot
   webglBgController = initWebGLBackground();
+  webglTransitionController = initWebGLTransition();
   book3DController = initBook3D();
   initDesktopInteractions();
 

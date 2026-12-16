@@ -15,6 +15,9 @@
   <!-- Engine WebGL de Fundo na Capa (Three.js + GLSL) -->
   <canvas id="webgl-bg" aria-hidden="true"></canvas>
 
+  <!-- Transição de Tinta Orgânica entre Telas (WebGL Mask Wipe) -->
+  <canvas id="webgl-transition" aria-hidden="true"></canvas>
+
   <!-- Textura Editorial (Film Grain) -->
   <div class="film-grain" aria-hidden="true"></div>
 
@@ -156,6 +159,7 @@
 
     <!-- 3. TELA ATUAÇÃO -->
     <section class="screen screen--atuacao" id="screen-atuacao" data-screen="atuacao" aria-label="Atuação">
+      <div class="atuacao-bg-num" id="atuacao-bg-num" aria-hidden="true">01</div>
       <div class="screen-container atuacao-layout">
         <div class="atuacao-media">
           <figure class="atuacao-photo-frame anim-media">
@@ -174,8 +178,8 @@
             </div>
           </header>
 
-          <div class="practice-grid">
-            <article class="practice-item anim-fade">
+          <div class="practice-grid" id="practice-grid">
+            <article class="practice-item anim-fade" data-num="01">
               <span class="practice-index">01</span>
               <h3 class="practice-title">Operações da Polícia Federal e Repercussão</h3>
               <p class="practice-desc">
@@ -183,7 +187,7 @@
               </p>
             </article>
 
-            <article class="practice-item anim-fade">
+            <article class="practice-item anim-fade" data-num="02">
               <span class="practice-index">02</span>
               <h3 class="practice-title">Audiência de Custódia e Habeas Corpus</h3>
               <p class="practice-desc">
@@ -191,7 +195,7 @@
               </p>
             </article>
 
-            <article class="practice-item anim-fade">
+            <article class="practice-item anim-fade" data-num="03">
               <span class="practice-index">03</span>
               <h3 class="practice-title">Tribunal do Júri e Ações Penais</h3>
               <p class="practice-desc">
@@ -199,7 +203,7 @@
               </p>
             </article>
 
-            <article class="practice-item anim-fade">
+            <article class="practice-item anim-fade" data-num="04">
               <span class="practice-index">04</span>
               <h3 class="practice-title">Restituição de Bens e Valores</h3>
               <p class="practice-desc">
