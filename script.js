@@ -601,13 +601,10 @@
           0.1
         );
         if (img) {
-          const isSobre = img.classList.contains('editorial-photo');
-          const endScale = isSobre ? 1.38 : 1.0;
-          const startScale = isSobre ? 1.48 : 1.08;
           tl.fromTo(
             img,
-            { scale: startScale },
-            { scale: endScale, duration: 1.15, ease: 'power3.out' },
+            { scale: 1.08 },
+            { scale: 1.0, duration: 1.15, ease: 'power3.out' },
             0.1
           );
         }
