@@ -11,12 +11,13 @@
   });
 
   const navTriggers = document.querySelectorAll('[data-target]');
-  const desktopLinks = document.querySelectorAll('.nav-link');
-  const navLinksGroup = document.getElementById('nav-links-group');
-  const navIndicator = document.getElementById('nav-indicator');
-  const mobileLinks = document.querySelectorAll('.mobile-nav-link');
-  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-  const mobileDrawer = document.getElementById('mobile-drawer');
+  const islandLinks = document.querySelectorAll('.island-link');
+  const glassIsland = document.getElementById('glass-island');
+  const glassIndicator = document.getElementById('glass-pill-indicator');
+  const orbLinks = document.querySelectorAll('.orb-nav-link');
+  const orbMenuBtn = document.getElementById('orb-menu-btn');
+  const orbBackdrop = document.getElementById('orb-backdrop');
+  const orbPanel = document.getElementById('orb-panel');
   const counterBtn = document.getElementById('screen-counter');
   const counterCurrent = document.getElementById('counter-current');
 
@@ -27,8 +28,8 @@
 
   let currentScreenId = 'inicio';
   let isTransitioning = false;
+  let isOrbOpen = false;
   let webglBgController = null;
-  let webglTransitionController = null;
   let book3DController = null;
 
   /* ========================================================================
@@ -208,19 +209,23 @@
             renderLoop();
           }
           if (hasGSAP) {
-            gsap.to(canvas, { opacity: 1, duration: 0.7, ease: 'power2.out' });
+            gsap.killTweensOf(canvas);
+            gsap.to(canvas, { autoAlpha: 1, duration: 0.65, ease: 'power2.out' });
           } else {
             canvas.style.opacity = '1';
           }
         } else {
           if (hasGSAP) {
+            gsap.killTweensOf(canvas);
             gsap.to(canvas, {
-              opacity: 0,
-              duration: 0.6,
+              autoAlpha: 0,
+              duration: 0.55,
               ease: 'power2.inOut',
               onComplete: () => {
-                isRunning = false;
-                if (rafId) cancelAnimationFrame(rafId);
+                if (currentScreenId !== 'inicio') {
+                  isRunning = false;
+                  if (rafId) cancelAnimationFrame(rafId);
+                }
               }
             });
           } else {
@@ -228,182 +233,6 @@
             isRunning = false;
           }
         }
-      }
-    };
-  }
-
-  /* ========================================================================
-     1B. TRANSIÇÃO DE TINTA ORGÂNICA ENTRE TELAS (WEBGL MASK WIPE)
-     ======================================================================== */
-
-  function initWebGLTransition() {
-    const canvas = document.getElementById('webgl-transition');
-    if (!canvas || !hasTHREE) return null;
-
-    let renderer;
-    try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
-    } catch (e) {
-      return null;
-    }
-
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-
-    const uniforms = {
-      uProgress: { value: 0.0 },
-      uReveal: { value: 0.0 },
-      uTime: { value: 0.0 },
-      uSeed: { value: 1.0 },
-      uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
-    };
-
-    const vertexShader = `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = vec4(position, 1.0);
-      }
-    `;
-
-    const fragmentShader = `
-      precision highp float;
-      uniform float uProgress;
-      uniform float uReveal;
-      uniform float uTime;
-      uniform float uSeed;
-      uniform vec2 uResolution;
-      varying vec2 vUv;
-
-      vec3 permute(vec3 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
-      float snoise(vec2 v) {
-        const vec4 C = vec4(0.211324865405187, 0.366025403784439,
-                           -0.577350269189626, 0.024390243902439);
-        vec2 i  = floor(v + dot(v, C.yy));
-        vec2 x0 = v - i + dot(i, C.xx);
-        vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
-        vec4 x12 = x0.xyxy + C.xxzz;
-        x12.xy -= i1;
-        i = mod(i, 289.0);
-        vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
-        vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
-        m = m * m;
-        m = m * m;
-        vec3 x = 2.0 * fract(p * C.www) - 1.0;
-        vec3 h = abs(x) - 0.5;
-        vec3 ox = floor(x + 0.5);
-        vec3 a0 = x - ox;
-        m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
-        vec3 g;
-        g.x = a0.x * x0.x + h.x * x0.y;
-        g.yz = a0.yz * x12.xz + h.yz * x12.yw;
-        return 130.0 * dot(m, g);
-      }
-
-      float fbm(vec2 p) {
-        float v = 0.0;
-        float a = 0.5;
-        mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-        for (int i = 0; i < 4; i++) {
-          v += a * snoise(p);
-          p = rot * p * 2.05;
-          a *= 0.5;
-        }
-        return v;
-      }
-
-      void main() {
-        vec2 uv = gl_FragCoord.xy / uResolution.xy;
-        float aspect = uResolution.x / uResolution.y;
-        vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
-
-        float n = fbm(p * 2.2 + vec2(uSeed * 3.1, uTime * 0.35)) * 0.5 + 0.5;
-        float radial = length(p) * 0.65;
-        float field = mix(n, radial, 0.35);
-
-        // Fase 1: Cobertura orgânica (uProgress: 0 -> 1)
-        float coverEdge = uProgress * 1.45 - 0.15;
-        float coverMask = 1.0 - smoothstep(coverEdge - 0.18, coverEdge + 0.05, field);
-
-        // Fase 2: Revelação orgânica (uReveal: 0 -> 1)
-        float revealEdge = uReveal * 1.45 - 0.15;
-        float revealMask = smoothstep(revealEdge - 0.18, revealEdge + 0.05, 1.0 - field);
-
-        float alpha = clamp(coverMask * revealMask, 0.0, 1.0);
-
-        // Cor azul marinho abissal (#07101E) com textura sutil nas bordas
-        vec3 inkColor = vec3(0.027, 0.063, 0.118) + vec3(0.03, 0.05, 0.09) * n * (1.0 - alpha);
-        gl_FragColor = vec4(inkColor, alpha);
-      }
-    `;
-
-    const material = new THREE.ShaderMaterial({
-      uniforms,
-      vertexShader,
-      fragmentShader,
-      transparent: true,
-      depthWrite: false
-    });
-
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
-    scene.add(mesh);
-
-    let rafId = null;
-    const clock = new THREE.Clock();
-
-    window.addEventListener('resize', () => {
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
-    });
-
-    function renderLoop() {
-      if (!isTransitioning) {
-        rafId = null;
-        return;
-      }
-      rafId = requestAnimationFrame(renderLoop);
-      uniforms.uTime.value += clock.getDelta();
-      renderer.render(scene, camera);
-    }
-
-    return {
-      play(onPeak, onComplete) {
-        uniforms.uProgress.value = 0.0;
-        uniforms.uReveal.value = 0.0;
-        uniforms.uSeed.value = Math.random() * 10.0;
-        canvas.style.visibility = 'visible';
-
-        clock.getDelta();
-        if (!rafId) renderLoop();
-
-        const tl = gsap.timeline({
-          onComplete: () => {
-            canvas.style.visibility = 'hidden';
-            if (rafId) {
-              cancelAnimationFrame(rafId);
-              rafId = null;
-            }
-            if (onComplete) onComplete();
-          }
-        });
-
-        tl.to(uniforms.uProgress, {
-          value: 1.0,
-          duration: 0.5,
-          ease: 'power3.inOut'
-        })
-          .add(() => {
-            if (onPeak) onPeak();
-          })
-          .to(uniforms.uReveal, {
-            value: 1.0,
-            duration: 0.55,
-            ease: 'power3.out'
-          });
       }
     };
   }
@@ -672,17 +501,17 @@
   }
 
   /* ========================================================================
-     3. MENU INTELIGENTE (INDICADOR DESLIZANTE VIA GSAP) + CONTADOR 01 / 06
+     3. MENU LIQUID GLASS (GOTA DESLIZANTE + ORBE MOBILE) & CONTADOR 01 / 06
      ======================================================================== */
 
   function updateNavIndicator(targetId) {
-    if (!navIndicator || !navLinksGroup) return;
-    const activeLink = navLinksGroup.querySelector(`.nav-link[data-target="${targetId}"]`);
+    if (!glassIndicator || !glassIsland) return;
+    const activeLink = glassIsland.querySelector(`.island-link[data-target="${targetId}"]`);
     if (!activeLink) {
       if (hasGSAP) {
-        gsap.to(navIndicator, { opacity: 0, duration: 0.3, ease: 'power2.out' });
+        gsap.to(glassIndicator, { opacity: 0, duration: 0.3, ease: 'power2.out' });
       } else {
-        navIndicator.style.opacity = '0';
+        glassIndicator.style.opacity = '0';
       }
       return;
     }
@@ -691,17 +520,17 @@
     const offsetWidth = activeLink.offsetWidth;
 
     if (hasGSAP) {
-      gsap.to(navIndicator, {
+      gsap.to(glassIndicator, {
         x: offsetLeft,
         width: offsetWidth,
         opacity: 1,
-        duration: 0.55,
+        duration: 0.6,
         ease: 'expo.out'
       });
     } else {
-      navIndicator.style.transform = `translateX(${offsetLeft}px)`;
-      navIndicator.style.width = `${offsetWidth}px`;
-      navIndicator.style.opacity = '1';
+      glassIndicator.style.transform = `translateX(${offsetLeft}px)`;
+      glassIndicator.style.width = `${offsetWidth}px`;
+      glassIndicator.style.opacity = '1';
     }
   }
 
@@ -786,13 +615,46 @@
     }
   }
 
-  function setDrawerState(isOpen) {
-    if (!mobileMenuBtn || !mobileDrawer) return;
-    mobileMenuBtn.classList.toggle('is-open', isOpen);
-    mobileDrawer.classList.toggle('is-open', isOpen);
-    mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
-    mobileDrawer.setAttribute('aria-hidden', String(!isOpen));
-    mobileMenuBtn.style.color = isOpen ? '#FFFFFF' : '';
+  function setOrbState(open) {
+    if (!orbMenuBtn || !orbPanel || !orbBackdrop) return;
+    isOrbOpen = open;
+    orbMenuBtn.classList.toggle('is-open', open);
+    orbMenuBtn.setAttribute('aria-expanded', String(open));
+    orbPanel.setAttribute('aria-hidden', String(!open));
+    orbBackdrop.setAttribute('aria-hidden', String(!open));
+
+    if (!hasGSAP) {
+      orbPanel.style.opacity = open ? '1' : '0';
+      orbPanel.style.visibility = open ? 'visible' : 'hidden';
+      orbPanel.style.pointerEvents = open ? 'auto' : 'none';
+      orbBackdrop.style.opacity = open ? '1' : '0';
+      orbBackdrop.style.visibility = open ? 'visible' : 'hidden';
+      orbBackdrop.style.pointerEvents = open ? 'auto' : 'none';
+      return;
+    }
+
+    gsap.killTweensOf([orbBackdrop, orbPanel, orbLinks]);
+
+    if (open) {
+      orbBackdrop.style.pointerEvents = 'auto';
+      orbPanel.style.pointerEvents = 'auto';
+      gsap.to(orbBackdrop, { autoAlpha: 1, duration: 0.35, ease: 'power2.out' });
+      gsap.fromTo(
+        orbPanel,
+        { autoAlpha: 0, scale: 0.86, y: -14 },
+        { autoAlpha: 1, scale: 1, y: 0, duration: 0.5, ease: 'expo.out' }
+      );
+      gsap.fromTo(
+        orbLinks,
+        { y: 14, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.45, stagger: 0.05, ease: 'power3.out', delay: 0.08 }
+      );
+    } else {
+      orbBackdrop.style.pointerEvents = 'none';
+      orbPanel.style.pointerEvents = 'none';
+      gsap.to(orbBackdrop, { autoAlpha: 0, duration: 0.3, ease: 'power2.inOut' });
+      gsap.to(orbPanel, { autoAlpha: 0, scale: 0.88, y: -10, duration: 0.32, ease: 'power3.inOut' });
+    }
   }
 
   function navigateTo(rawId, updateHash = true, instant = false) {
@@ -800,7 +662,7 @@
     const targetId = VALID_SCREENS.includes(mapped) ? mapped : 'inicio';
 
     if (targetId === currentScreenId && !instant) {
-      setDrawerState(false);
+      setOrbState(false);
       return;
     }
 
@@ -811,10 +673,10 @@
     currentScreenId = targetId;
     body.setAttribute('data-active', targetId);
 
-    desktopLinks.forEach((link) => {
+    islandLinks.forEach((link) => {
       link.classList.toggle('is-current', link.dataset.target === targetId);
     });
-    mobileLinks.forEach((link) => {
+    orbLinks.forEach((link) => {
       link.classList.toggle('is-current', link.dataset.target === targetId);
     });
 
@@ -831,13 +693,20 @@
       }
     }
 
-    setDrawerState(false);
+    setOrbState(false);
 
     if (instant || !hasGSAP || prefersReducedMotion || !prevScreen || prevScreen === nextScreen) {
       Object.values(screensMap).forEach((s) => {
         const active = s === nextScreen;
         s.classList.toggle('is-active', active);
-        if (hasGSAP) gsap.set(s, { opacity: active ? 1 : 0, visibility: active ? 'visible' : 'hidden', y: 0 });
+        if (hasGSAP) {
+          gsap.set(s, {
+            autoAlpha: active ? 1 : 0,
+            scale: 1,
+            filter: 'blur(0px)',
+            pointerEvents: active ? 'auto' : 'none'
+          });
+        }
       });
       if (window.innerWidth < 900) nextScreen.scrollTop = 0;
       if (!instant) animateScreenIn(nextScreen);
@@ -847,46 +716,51 @@
     if (isTransitioning) return;
     isTransitioning = true;
 
-    if (webglTransitionController) {
-      webglTransitionController.play(
-        () => {
-          prevScreen.classList.remove('is-active');
-          gsap.set(prevScreen, { visibility: 'hidden', opacity: 0, y: 0 });
+    gsap.killTweensOf([prevScreen, nextScreen]);
 
-          nextScreen.classList.add('is-active');
-          if (window.innerWidth < 900) nextScreen.scrollTop = 0;
-          gsap.set(nextScreen, { visibility: 'visible', opacity: 1, y: 0 });
-          animateScreenIn(nextScreen);
-        },
-        () => {
-          isTransitioning = false;
-        }
-      );
-      return;
-    }
+    prevScreen.style.pointerEvents = 'none';
+    nextScreen.style.pointerEvents = 'auto';
+    nextScreen.classList.add('is-active');
+    if (window.innerWidth < 900) nextScreen.scrollTop = 0;
 
+    // Transição Cinematográfica de "Profundidade de Lente" (Zero Flicker)
     const tl = gsap.timeline({
       onComplete: () => {
+        prevScreen.classList.remove('is-active');
+        gsap.set(prevScreen, { scale: 1, filter: 'blur(0px)' });
         isTransitioning = false;
       }
     });
 
-    tl.to(prevScreen, {
-      opacity: 0,
-      y: -14,
-      duration: 0.28,
-      ease: 'power2.in',
-      onComplete: () => {
-        prevScreen.classList.remove('is-active');
-        gsap.set(prevScreen, { visibility: 'hidden', y: 0 });
-      }
-    }).add(() => {
-      nextScreen.classList.add('is-active');
-      if (window.innerWidth < 900) nextScreen.scrollTop = 0;
-      gsap.set(nextScreen, { visibility: 'visible', opacity: 0, y: 0 });
-      gsap.to(nextScreen, { opacity: 1, duration: 0.38, ease: 'power2.out' });
-      animateScreenIn(nextScreen);
-    });
+    tl.to(
+      prevScreen,
+      {
+        scale: 0.96,
+        autoAlpha: 0,
+        filter: 'blur(8px)',
+        duration: 0.38,
+        ease: 'power3.inOut'
+      },
+      0
+    ).fromTo(
+      nextScreen,
+      {
+        scale: 1.03,
+        autoAlpha: 0,
+        filter: 'blur(8px)'
+      },
+      {
+        scale: 1,
+        autoAlpha: 1,
+        filter: 'blur(0px)',
+        duration: 0.55,
+        ease: 'expo.out',
+        onStart: () => {
+          animateScreenIn(nextScreen);
+        }
+      },
+      '-=0.15'
+    );
   }
 
   /* ========================================================================
@@ -1240,7 +1114,7 @@
     gsap.set(subEl, { yPercent: -110, opacity: 0 });
     gsap.set(lineEl, { scaleX: 0 });
 
-    // Coreografia GSAP Timeline (~2.6s)
+    // Coreografia GSAP Timeline (~4.2s)
     const tl = gsap.timeline({
       onComplete: () => {
         isAlive = false;
@@ -1253,88 +1127,90 @@
       }
     });
 
-    // Fase 1 (0.0s - 1.2s): Convergência magnética das partículas formando o "M"
+    // Fase 1 (0.0s - 1.9s): Convergência magnética lenta e com peso formando o "M"
     tl.to(
       uniforms.uMorph,
       {
         value: 1.0,
-        duration: 1.2,
-        ease: 'power3.inOut'
+        duration: 1.9,
+        ease: 'power2.inOut'
       },
       0.0
     )
 
-      // Fase 2 (0.9s - 1.7s): Linha horizontal expande + MARCUS COSTA sobe + subtítulo surge
+      // Fase 2 (1.5s - 2.6s): Linha horizontal expande + MARCUS COSTA e subtítulo surgem
       .to(
         lineEl,
         {
           scaleX: 1,
-          duration: 0.7,
+          duration: 0.9,
           ease: 'expo.out'
         },
-        0.9
+        1.5
       )
       .to(
         nameEl,
         {
           yPercent: 0,
           opacity: 1,
-          duration: 0.65,
+          duration: 0.85,
           ease: 'power4.out'
         },
-        0.98
+        1.62
       )
       .to(
         subEl,
         {
           yPercent: 0,
           opacity: 1,
-          duration: 0.65,
+          duration: 0.85,
           ease: 'power4.out'
         },
-        1.06
+        1.75
       )
 
-      // Fase 3 (2.0s - 2.6s): Mergulho de câmera + Warp das partículas + Fade out do preloader
+      // Pausa dramática (2.6s - 3.3s): monograma 3D flutuando sutilmente e legível (~0.7s)
+
+      // Fase 3 (3.3s - 4.2s): Mergulho suave da câmera + Warp das partículas + Dissolve limpo
       .to(
         camera.position,
         {
           z: 1.4,
-          duration: 0.6,
+          duration: 0.9,
           ease: 'power3.in'
         },
-        2.0
+        3.3
       )
       .to(
         uniforms.uWarp,
         {
           value: 1.0,
-          duration: 0.6,
+          duration: 0.9,
           ease: 'power2.in'
         },
-        2.0
+        3.3
       )
       .to(
         typoEl,
         {
           opacity: 0,
-          y: -12,
-          duration: 0.38,
+          y: -14,
+          duration: 0.48,
           ease: 'power2.in'
         },
-        2.0
+        3.3
       )
       .to(
         preloader,
         {
           opacity: 0,
-          duration: 0.5,
+          duration: 0.65,
           ease: 'power2.inOut',
           onStart: () => {
             animateScreenIn(screensMap[initialScreenId]);
           }
         },
-        2.12
+        3.55
       );
   }
 
@@ -1356,19 +1232,25 @@
     });
   }
 
-  if (mobileMenuBtn) {
-    mobileMenuBtn.addEventListener('click', () => {
-      setDrawerState(!mobileDrawer.classList.contains('is-open'));
+  if (orbMenuBtn) {
+    orbMenuBtn.addEventListener('click', () => {
+      setOrbState(!isOrbOpen);
+    });
+  }
+
+  if (orbBackdrop) {
+    orbBackdrop.addEventListener('click', () => {
+      if (isOrbOpen) setOrbState(false);
     });
   }
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && mobileDrawer && mobileDrawer.classList.contains('is-open')) {
-      setDrawerState(false);
+    if (event.key === 'Escape' && isOrbOpen) {
+      setOrbState(false);
       return;
     }
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    if (mobileDrawer && mobileDrawer.classList.contains('is-open')) return;
+    if (isOrbOpen) return;
 
     const currentIndex = VALID_SCREENS.indexOf(currentScreenId);
     if (event.key === 'ArrowRight') {
@@ -1387,7 +1269,6 @@
 
   // Boot
   webglBgController = initWebGLBackground();
-  webglTransitionController = initWebGLTransition();
   book3DController = initBook3D();
   initDesktopInteractions();
 
