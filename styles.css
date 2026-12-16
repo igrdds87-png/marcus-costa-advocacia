@@ -126,7 +126,7 @@ img {
   inset: 0;
   width: 100vw;
   height: 100dvh;
-  z-index: 9999;
+  z-index: 20000 !important;
   background-color: var(--navy-abyss);
   overflow: hidden;
   display: flex;
@@ -1006,12 +1006,17 @@ body:not([data-active="inicio"]) .screen-counter {
     inset: 0;
     width: 100vw;
     height: 100dvh;
-    padding: var(--header-h) 0 24px;
+    padding: calc(var(--header-h) + 18px) 0 36px;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .screen--inicio,
+  .screen--contato {
+    align-items: center;
   }
 
   .screen-container {
@@ -1098,9 +1103,9 @@ body:not([data-active="inicio"]) .screen-counter {
   }
 
   .editorial-photo-frame {
-    width: min(176px, 44vw);
+    width: min(260px, 68vw);
     aspect-ratio: 4 / 5;
-    max-height: 25dvh;
+    max-height: 36dvh;
     margin: 0 auto;
   }
 
@@ -1142,9 +1147,9 @@ body:not([data-active="inicio"]) .screen-counter {
   }
 
   .atuacao-photo-frame {
-    width: min(150px, 38vw);
+    width: min(230px, 60vw);
     aspect-ratio: 3 / 4;
-    max-height: 22dvh;
+    max-height: 32dvh;
     margin: 0 auto;
   }
 
@@ -1197,7 +1202,7 @@ body:not([data-active="inicio"]) .screen-counter {
   }
 
   #book-3d-canvas {
-    height: 230px;
+    height: 320px;
   }
 
   /* 5. Mídia Mobile */
