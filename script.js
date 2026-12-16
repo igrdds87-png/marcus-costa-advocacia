@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const VALID_SCREENS = ['inicio', 'sobre', 'atuacao', 'obra', 'midia', 'contato'];
+  const VALID_SCREENS = ['inicio', 'sobre', 'equipe', 'atuacao', 'obra', 'midia', 'contato'];
   const HASH_ALIASES = { plantao: 'contato' };
 
   const body = document.body;
@@ -601,10 +601,13 @@
           0.1
         );
         if (img) {
+          const isEquipe = img.classList.contains('equipe-photo');
+          const startScale = isEquipe ? 1.74 : 1.08;
+          const endScale = isEquipe ? 1.65 : 1.0;
           tl.fromTo(
             img,
-            { scale: 1.08 },
-            { scale: 1.0, duration: 1.15, ease: 'power3.out' },
+            { scale: startScale },
+            { scale: endScale, duration: 1.15, ease: 'power3.out' },
             0.1
           );
         }

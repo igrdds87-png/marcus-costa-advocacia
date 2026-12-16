@@ -536,7 +536,90 @@ img {
 }
 
 /* ==========================================================================
-   3. TELA ATUAÇÃO (FOTO EDITORIAL + GRADE 2x2 MINIMALISTA)
+   3. TELA EQUIPE (A BANCA — EDITORIAL MINIMALISTA)
+   ========================================================================== */
+
+.equipe-grid {
+  display: grid;
+  grid-template-columns: 0.84fr 1.16fr;
+  align-items: center;
+  gap: clamp(36px, 6vw, 96px);
+}
+
+.equipe-media {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.equipe-figure {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.equipe-photo-frame {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 62vh;
+  overflow: hidden;
+  border-radius: 3px;
+  background-color: var(--surface);
+}
+
+.equipe-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  transform: scale(1.65);
+  transform-origin: 50% 42%;
+  filter: contrast(1.06) saturate(0.88);
+}
+
+.equipe-caption {
+  font-size: 0.68rem;
+  font-weight: 300;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+.partners-list {
+  list-style: none;
+  margin-top: 28px;
+}
+
+.partner-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.partner-row:last-child {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.partner-name {
+  font-family: var(--font-serif);
+  font-size: clamp(1.18rem, 1.45vw, 1.4rem);
+  font-weight: 400;
+  color: var(--text);
+  letter-spacing: 0.02em;
+}
+
+.partner-role {
+  font-size: 0.74rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   4. TELA ATUAÇÃO (FOTO EDITORIAL + GRADE 2x2 MINIMALISTA)
    ========================================================================== */
 
 .atuacao-layout {
@@ -875,11 +958,17 @@ img {
 }
 
 .plantao-actions {
-  margin-top: 44px;
+  margin-top: 40px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 18px;
+  gap: 14px;
+}
+
+.plantao-actions--three .btn-pill {
+  padding: 15px 26px;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
 }
 
 .btn-pill--whatsapp {
@@ -1132,7 +1221,44 @@ body:not([data-active="inicio"]) .screen-counter {
     height: 20px;
   }
 
-  /* 3. Atuação Mobile */
+  /* 3. Equipe Mobile */
+  .equipe-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .equipe-media {
+    justify-content: center;
+  }
+
+  .equipe-figure {
+    align-items: center;
+    text-align: center;
+  }
+
+  .equipe-photo-frame {
+    width: min(250px, 66vw);
+    max-height: 34dvh;
+  }
+
+  .equipe-copy {
+    text-align: center;
+  }
+
+  .equipe-copy .body-text {
+    margin: 0 auto;
+  }
+
+  .partners-list {
+    margin-top: 18px;
+    text-align: left;
+  }
+
+  .partner-row {
+    padding: 11px 0;
+  }
+
+  /* 4. Atuação Mobile */
   .atuacao-layout {
     grid-template-columns: 1fr;
     gap: 16px;

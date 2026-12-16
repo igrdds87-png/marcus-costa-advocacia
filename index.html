@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body data-active="inicio">
 
@@ -39,6 +39,7 @@
     <nav id="mc-desktop-nav" aria-label="Navegação principal">
       <div id="mc-nav-pill"></div>
       <button type="button" class="mc-nav-link" data-section="sobre">SOBRE</button>
+      <button type="button" class="mc-nav-link" data-section="equipe">EQUIPE</button>
       <button type="button" class="mc-nav-link" data-section="atuacao">ATUAÇÃO</button>
       <button type="button" class="mc-nav-link" data-section="obra">OBRA</button>
       <button type="button" class="mc-nav-link" data-section="midia">MÍDIA</button>
@@ -63,16 +64,20 @@
         <span class="mc-drawer-num">02</span>
         <span class="mc-drawer-text">Sobre</span>
       </button>
-      <button type="button" class="mc-drawer-link" data-section="atuacao">
+      <button type="button" class="mc-drawer-link" data-section="equipe">
         <span class="mc-drawer-num">03</span>
+        <span class="mc-drawer-text">Equipe</span>
+      </button>
+      <button type="button" class="mc-drawer-link" data-section="atuacao">
+        <span class="mc-drawer-num">04</span>
         <span class="mc-drawer-text">Atuação</span>
       </button>
       <button type="button" class="mc-drawer-link" data-section="obra">
-        <span class="mc-drawer-num">04</span>
+        <span class="mc-drawer-num">05</span>
         <span class="mc-drawer-text">Obra</span>
       </button>
       <button type="button" class="mc-drawer-link" data-section="midia">
-        <span class="mc-drawer-num">05</span>
+        <span class="mc-drawer-num">06</span>
         <span class="mc-drawer-text">Mídia</span>
       </button>
     </nav>
@@ -166,7 +171,56 @@
       </div>
     </section>
 
-    <!-- 3. TELA ATUAÇÃO -->
+    <!-- 3. TELA EQUIPE -->
+    <section class="screen screen--equipe" id="screen-equipe" data-screen="equipe" aria-label="Equipe">
+      <div class="screen-container equipe-grid">
+        <div class="equipe-media">
+          <figure class="equipe-figure">
+            <div class="equipe-photo-frame anim-media">
+              <img
+                src="public/images/foto-equipe.jpg"
+                alt="Dra. Sandy Araújo e Dr. Marcus Costa em evento institucional da advocacia"
+                class="equipe-photo"
+              />
+            </div>
+            <figcaption class="equipe-caption anim-fade">
+              Dra. Sandy Araújo e Dr. Marcus Costa &middot; Eventos Institucionais da Advocacia
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="equipe-copy">
+          <div class="anim-mask">
+            <p class="eyebrow anim-rise">SOCIEDADE CRIMINAL &middot; QUASE 5 ANOS DE ATUAÇÃO</p>
+          </div>
+          <div class="anim-mask">
+            <h2 class="section-title anim-rise">A BANCA</h2>
+          </div>
+          <div class="anim-mask">
+            <p class="body-text anim-rise">
+              Uma estrutura construída sobre parceria, confiança e atuação combativa na linha de frente do Direito Penal. A equipe une experiência em casos de alta complexidade, sustentações orais, plenário do Júri e defesa intransigente das prerrogativas e garantias individuais.
+            </p>
+          </div>
+
+          <ul class="partners-list anim-fade" aria-label="Sócios da banca">
+            <li class="partner-row">
+              <span class="partner-name">Dr. Marcus Costa</span>
+              <span class="partner-role">Sócio Fundador &middot; OAB/AP 4106 &middot; Comissão Nacional STJ</span>
+            </li>
+            <li class="partner-row">
+              <span class="partner-name">Dr. Arthur Batista</span>
+              <span class="partner-role">Sócio &middot; Pós-graduando em Direito Penal e Processo Penal</span>
+            </li>
+            <li class="partner-row">
+              <span class="partner-name">Dra. Sandy Araújo</span>
+              <span class="partner-role">Sócia &middot; OAB/AP 5008 &middot; Comissão de Prerrogativas da OAB/AP</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TELA ATUAÇÃO -->
     <section class="screen screen--atuacao" id="screen-atuacao" data-screen="atuacao" aria-label="Atuação">
       <div class="atuacao-bg-num" id="atuacao-bg-num" aria-hidden="true">01</div>
       <div class="screen-container atuacao-layout">
@@ -347,22 +401,30 @@
           </p>
         </div>
 
-        <div class="plantao-actions anim-fade">
+        <div class="plantao-actions plantao-actions--three anim-fade">
+          <a
+            href="https://wa.me/5596981260264?text=Ol%C3%A1%2C%20Dr.%20Arthur.%20Vim%20pelo%20site%20do%20escrit%C3%B3rio%20Marcus%20Costa%20e%20preciso%20de%20atendimento%20jur%C3%ADdico%20criminal."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-pill btn-pill--outline magnetic-btn"
+          >
+            <span class="btn-label">Dr. Arthur Batista &middot; (96) 98126-0264</span>
+          </a>
           <a
             href="https://wa.me/5596984037427?text=Ol%C3%A1%2C%20Dr.%20Marcus.%20Vim%20pelo%20site%20e%20preciso%20de%20atendimento%20jur%C3%ADdico%20criminal."
             target="_blank"
             rel="noopener noreferrer"
             class="btn-pill btn-pill--whatsapp magnetic-btn"
           >
-            <span class="btn-label">WhatsApp (96) 98403-7427</span>
+            <span class="btn-label">Dr. Marcus Costa &middot; (96) 98403-7427</span>
           </a>
           <a
-            href="https://wa.me/5596981389481?text=Ol%C3%A1%2C%20vim%20pelo%20site%20do%20Dr.%20Marcus%20Costa%20e%20preciso%20de%20atendimento%20jur%C3%ADdico%20criminal."
+            href="https://wa.me/5596981389481?text=Ol%C3%A1%2C%20Dra.%20Sandy.%20Vim%20pelo%20site%20do%20escrit%C3%B3rio%20Marcus%20Costa%20e%20preciso%20de%20atendimento%20jur%C3%ADdico%20criminal."
             target="_blank"
             rel="noopener noreferrer"
             class="btn-pill btn-pill--outline magnetic-btn"
           >
-            <span class="btn-label">WhatsApp (96) 98138-9481</span>
+            <span class="btn-label">Dra. Sandy Araújo &middot; (96) 98138-9481</span>
           </a>
         </div>
 
@@ -391,12 +453,12 @@
       <span class="counter-current" id="counter-current">01</span>
     </span>
     <span class="counter-divider">/</span>
-    <span class="counter-total">06</span>
+    <span class="counter-total">07</span>
   </button>
 
   <!-- Bibliotecas via CDN (Three.js + GSAP 3) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="script.js?v=7" defer></script>
+  <script src="script.js?v=8" defer></script>
 </body>
 </html>
