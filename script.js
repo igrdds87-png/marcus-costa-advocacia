@@ -998,69 +998,273 @@
   }
 
   /* ========================================================================
-     6. PRELOADER CINEMATOGRÁFICO COM MONOGRAMA SVG (2.4s GSAP TIMELINE)
+     6. PRELOADER 3D: PARTÍCULAS MAGNÉTICAS FORMANDO O MONOGRAMA "M" (~2.6s)
      ======================================================================== */
 
+  function sampleMonogramPoints(targetCount) {
+    const c = document.createElement('canvas');
+    const w = 320;
+    const h = 280;
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 10;
+
+    // Haste esquerda, vértice clássico do M e haste direita
+    ctx.beginPath();
+    ctx.moveTo(76, 224);
+    ctx.lineTo(76, 56);
+    ctx.lineTo(158, 162);
+    ctx.lineTo(234, 56);
+    ctx.lineTo(234, 224);
+    ctx.stroke();
+
+    // Perna diagonal alongada em curva orgânica suave cruzando por baixo
+    ctx.beginPath();
+    ctx.moveTo(76, 56);
+    ctx.bezierCurveTo(116, 118, 162, 188, 212, 222);
+    ctx.bezierCurveTo(236, 238, 258, 242, 276, 238);
+    ctx.stroke();
+
+    const imgData = ctx.getImageData(0, 0, w, h).data;
+    const candidates = [];
+
+    for (let y = 0; y < h; y += 2) {
+      for (let x = 0; x < w; x += 2) {
+        const alpha = imgData[(y * w + x) * 4 + 3];
+        if (alpha > 90) {
+          candidates.push({
+            x: (x - w * 0.5) / 88,
+            y: -(y - h * 0.5) / 88 + 0.34
+          });
+        }
+      }
+    }
+
+    const result = new Float32Array(targetCount * 3);
+    for (let i = 0; i < targetCount; i++) {
+      const pt = candidates[Math.floor(Math.random() * candidates.length)] || { x: 0, y: 0 };
+      result[i * 3] = pt.x + (Math.random() - 0.5) * 0.018;
+      result[i * 3 + 1] = pt.y + (Math.random() - 0.5) * 0.018;
+      result[i * 3 + 2] = (Math.random() - 0.5) * 0.03;
+    }
+    return result;
+  }
+
   function runPreloader(initialScreenId) {
-    const preloader = document.getElementById('preloader');
-    const brandEl = document.getElementById('preloader-brand');
-    const strokes = document.querySelectorAll('.monogram-stroke');
-    const glowEl = document.getElementById('monogram-glow');
-    const sweepEl = document.getElementById('monogram-sweep');
+    const preloader = document.getElementById('intro-preloader');
+    const canvas = document.getElementById('intro-canvas');
+    const typoEl = document.getElementById('intro-typography');
     const nameEl = document.getElementById('preloader-name');
     const lineEl = document.getElementById('preloader-line');
     const subEl = document.getElementById('preloader-sub');
 
-    if (!preloader || !hasGSAP || prefersReducedMotion) {
-      if (preloader) preloader.style.display = 'none';
+    if (!preloader) {
       animateScreenIn(screensMap[initialScreenId]);
       return;
     }
 
-    // Prepara strokeDasharray / strokeDashoffset reais para desenho vetorial
-    strokes.forEach((path) => {
-      const len = path.getTotalLength();
-      gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
+    // Respeita prefers-reduced-motion: fade rápido de 0.4s sem cena 3D
+    if (prefersReducedMotion || !hasGSAP || !hasTHREE || !canvas) {
+      if (hasGSAP) {
+        gsap.to(preloader, {
+          opacity: 0,
+          duration: 0.4,
+          ease: 'power2.out',
+          onComplete: () => {
+            preloader.remove();
+            animateScreenIn(screensMap[initialScreenId]);
+          }
+        });
+      } else {
+        preloader.remove();
+        animateScreenIn(screensMap[initialScreenId]);
+      }
+      return;
+    }
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+    } catch (e) {
+      preloader.remove();
+      animateScreenIn(screensMap[initialScreenId]);
+      return;
+    }
+
+    const dpr = Math.min(window.devicePixelRatio, 1.5);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 5.2);
+
+    const isMobile = window.innerWidth < 768;
+    const count = isMobile ? 900 : 1800;
+
+    const targetPositions = sampleMonogramPoints(count);
+    const startPositions = new Float32Array(count * 3);
+    const randoms = new Float32Array(count);
+
+    // Distribuição inicial em nebulosa/vórtice 3D amplo
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const radius = 1.6 + Math.random() * 5.2;
+      startPositions[i * 3] = Math.cos(angle) * radius;
+      startPositions[i * 3 + 1] = Math.sin(angle) * radius * 0.72 + (Math.random() - 0.5) * 1.4;
+      startPositions[i * 3 + 2] = (Math.random() - 0.5) * 9.0;
+      randoms[i] = Math.random();
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(targetPositions, 3));
+    geometry.setAttribute('aStartPos', new THREE.BufferAttribute(startPositions, 3));
+    geometry.setAttribute('aRandom', new THREE.BufferAttribute(randoms, 1));
+
+    const uniforms = {
+      uMorph: { value: 0.0 },
+      uWarp: { value: 0.0 },
+      uTime: { value: 0.0 },
+      uPixelRatio: { value: dpr }
+    };
+
+    const vertexShader = `
+      attribute vec3 aStartPos;
+      attribute float aRandom;
+      uniform float uMorph;
+      uniform float uWarp;
+      uniform float uTime;
+      uniform float uPixelRatio;
+      varying float vRandom;
+      varying float vAlpha;
+
+      void main() {
+        vRandom = aRandom;
+
+        // Atraso sutil individual por partícula
+        float localMorph = clamp((uMorph - aRandom * 0.18) / 0.82, 0.0, 1.0);
+        float easeMorph = localMorph * localMorph * (3.0 - 2.0 * localMorph);
+
+        // Movimento espiral suave no vórtice 3D
+        float swirl = (1.0 - easeMorph) * (2.6 + aRandom * 1.8);
+        float cs = cos(swirl);
+        float sn = sin(swirl);
+        vec3 startRot = vec3(
+          aStartPos.x * cs - aStartPos.y * sn,
+          aStartPos.x * sn + aStartPos.y * cs,
+          aStartPos.z
+        );
+
+        vec3 pos = mix(startRot, position, easeMorph);
+
+        // Micro-respiração sutil quando formado
+        pos.z += sin(uTime * 2.0 + aRandom * 6.28) * 0.025 * easeMorph;
+
+        // Fase 3: Dobra espacial / mergulho na direção da câmera
+        vec2 dir = normalize(pos.xy + vec2(0.0001));
+        pos.xy += dir * uWarp * (2.4 + aRandom * 3.8);
+        pos.z += uWarp * (5.5 + aRandom * 5.0);
+
+        vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+
+        float baseSize = mix(11.0, 17.5, aRandom) * uPixelRatio;
+        gl_PointSize = baseSize * (1.0 / max(1.0, -mvPosition.z)) * (1.0 + uWarp * 0.8);
+
+        vAlpha = smoothstep(0.0, 0.18, uMorph + 0.15) * (1.0 - uWarp * 0.92);
+      }
+    `;
+
+    const fragmentShader = `
+      precision mediump float;
+      varying float vRandom;
+      varying float vAlpha;
+
+      void main() {
+        float dist = length(gl_PointCoord - vec2(0.5));
+        if (dist > 0.5) discard;
+
+        // Núcleo branco-prata (#EEF2F8) + halo suave azul-gelo (#6B8BB8)
+        float core = smoothstep(0.32, 0.0, dist);
+        float halo = smoothstep(0.5, 0.08, dist);
+
+        vec3 colCore = vec3(0.933, 0.949, 0.973);
+        vec3 colHalo = vec3(0.420, 0.545, 0.722);
+        vec3 color = mix(colHalo, colCore, core);
+
+        float alpha = (halo * 0.65 + core * 0.35) * (0.7 + vRandom * 0.3) * vAlpha;
+        gl_FragColor = vec4(color, alpha);
+      }
+    `;
+
+    const material = new THREE.ShaderMaterial({
+      uniforms,
+      vertexShader,
+      fragmentShader,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
     });
 
+    const points = new THREE.Points(geometry, material);
+    scene.add(points);
+
+    let rafId = null;
+    let isAlive = true;
+    const clock = new THREE.Clock();
+
+    function onResize() {
+      if (!isAlive) return;
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', onResize);
+
+    function renderLoop() {
+      if (!isAlive) return;
+      rafId = requestAnimationFrame(renderLoop);
+      uniforms.uTime.value += clock.getDelta();
+      renderer.render(scene, camera);
+    }
+    renderLoop();
+
+    // Estado inicial da tipografia
     gsap.set(nameEl, { yPercent: 110, opacity: 0 });
     gsap.set(subEl, { yPercent: -110, opacity: 0 });
     gsap.set(lineEl, { scaleX: 0 });
 
+    // Coreografia GSAP Timeline (~2.6s)
     const tl = gsap.timeline({
       onComplete: () => {
-        preloader.style.display = 'none';
+        isAlive = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        window.removeEventListener('resize', onResize);
+        geometry.dispose();
+        material.dispose();
+        renderer.dispose();
+        preloader.remove();
       }
     });
 
-    // Etapa 1 (0.0s - 0.9s): Desenho vetorial do monograma + brilho especular diagonal
+    // Fase 1 (0.0s - 1.2s): Convergência magnética das partículas formando o "M"
     tl.to(
-      strokes,
+      uniforms.uMorph,
       {
-        strokeDashoffset: 0,
-        duration: 0.9,
-        stagger: 0.14,
-        ease: 'power2.inOut'
+        value: 1.0,
+        duration: 1.2,
+        ease: 'power3.inOut'
       },
       0.0
     )
-      .to(
-        glowEl,
-        {
-          opacity: 0.35,
-          duration: 0.35,
-          ease: 'power2.out'
-        },
-        0.65
-      )
-      .fromTo(
-        sweepEl,
-        { attr: { x: -140 }, opacity: 0.7 },
-        { attr: { x: 160 }, opacity: 0, duration: 0.6, ease: 'power2.inOut' },
-        0.68
-      )
 
-      // Etapa 2 (0.7s - 1.4s): Linha horizontal expande + MARCUS COSTA sobe + subtítulo desce
+      // Fase 2 (0.9s - 1.7s): Linha horizontal expande + MARCUS COSTA sobe + subtítulo surge
       .to(
         lineEl,
         {
@@ -1068,7 +1272,7 @@
           duration: 0.7,
           ease: 'expo.out'
         },
-        0.7
+        0.9
       )
       .to(
         nameEl,
@@ -1078,7 +1282,7 @@
           duration: 0.65,
           ease: 'power4.out'
         },
-        0.78
+        0.98
       )
       .to(
         subEl,
@@ -1088,32 +1292,49 @@
           duration: 0.65,
           ease: 'power4.out'
         },
-        0.86
+        1.06
       )
 
-      // Etapa 3 (1.7s - 2.4s): Zoom cinematográfico + blur na logo enquanto o fundo recolhe por clip-path
+      // Fase 3 (2.0s - 2.6s): Mergulho de câmera + Warp das partículas + Fade out do preloader
       .to(
-        brandEl,
+        camera.position,
         {
-          scale: 1.12,
-          opacity: 0,
-          filter: 'blur(6px)',
-          duration: 0.55,
+          z: 1.4,
+          duration: 0.6,
           ease: 'power3.in'
         },
-        1.7
+        2.0
+      )
+      .to(
+        uniforms.uWarp,
+        {
+          value: 1.0,
+          duration: 0.6,
+          ease: 'power2.in'
+        },
+        2.0
+      )
+      .to(
+        typoEl,
+        {
+          opacity: 0,
+          y: -12,
+          duration: 0.38,
+          ease: 'power2.in'
+        },
+        2.0
       )
       .to(
         preloader,
         {
-          clipPath: 'inset(0% 0% 100% 0%)',
-          duration: 0.7,
-          ease: 'expo.inOut',
+          opacity: 0,
+          duration: 0.5,
+          ease: 'power2.inOut',
           onStart: () => {
             animateScreenIn(screensMap[initialScreenId]);
           }
         },
-        1.85
+        2.12
       );
   }
 
