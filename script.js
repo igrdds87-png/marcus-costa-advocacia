@@ -10,14 +10,14 @@
     screensMap[el.dataset.screen] = el;
   });
 
-  const navTriggers = document.querySelectorAll('[data-target]');
-  const islandLinks = document.querySelectorAll('.island-link');
-  const glassIsland = document.getElementById('desktop-nav');
-  const glassIndicator = document.getElementById('glass-pill-indicator');
-  const orbLinks = document.querySelectorAll('.orb-nav-link');
-  const orbMenuBtn = document.getElementById('mobile-orb-btn');
-  const orbBackdrop = document.getElementById('orb-backdrop');
-  const orbPanel = document.getElementById('mobile-glass-menu');
+  const navTriggers = document.querySelectorAll('[data-target], [data-section]');
+  const islandLinks = document.querySelectorAll('.mc-nav-link');
+  const glassIsland = document.getElementById('mc-desktop-nav');
+  const glassIndicator = document.getElementById('mc-nav-pill');
+  const orbLinks = document.querySelectorAll('.mc-drawer-link');
+  const orbMenuBtn = document.getElementById('mc-mobile-orb');
+  const orbBackdrop = document.getElementById('mc-orb-backdrop');
+  const orbPanel = document.getElementById('mc-mobile-drawer');
   const counterBtn = document.getElementById('screen-counter');
   const counterCurrent = document.getElementById('counter-current');
 
@@ -506,7 +506,7 @@
 
   function updateNavIndicator(targetId) {
     if (!glassIndicator || !glassIsland) return;
-    const activeLink = glassIsland.querySelector(`.island-link[data-target="${targetId}"]`);
+    const activeLink = glassIsland.querySelector(`.mc-nav-link[data-section="${targetId}"]`);
     if (!activeLink) {
       if (hasGSAP) {
         gsap.to(glassIndicator, { opacity: 0, duration: 0.3, ease: 'power2.out' });
@@ -674,10 +674,10 @@
     body.setAttribute('data-active', targetId);
 
     islandLinks.forEach((link) => {
-      link.classList.toggle('is-current', link.dataset.target === targetId);
+      link.classList.toggle('is-current', link.dataset.section === targetId);
     });
     orbLinks.forEach((link) => {
-      link.classList.toggle('is-current', link.dataset.target === targetId);
+      link.classList.toggle('is-current', link.dataset.section === targetId);
     });
 
     updateNavIndicator(targetId);
@@ -913,8 +913,8 @@
         const alpha = imgData[(y * w + x) * 4 + 3];
         if (alpha > 90) {
           candidates.push({
-            x: (x - w * 0.5) / 88,
-            y: -(y - h * 0.5) / 88 + 0.34
+            x: (x - w * 0.5) / 138,
+            y: -(y - h * 0.5) / 138 + 0.72
           });
         }
       }
@@ -976,10 +976,10 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 0, 5.2);
-
     const isMobile = window.innerWidth < 768;
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, isMobile ? 6.2 : 5.2);
+
     const count = isMobile ? 900 : 1800;
 
     const targetPositions = sampleMonogramPoints(count);
@@ -1219,9 +1219,12 @@
      ======================================================================== */
 
   navTriggers.forEach((trigger) => {
-    trigger.addEventListener('click', () => {
-      const target = trigger.dataset.target;
-      if (target) navigateTo(target, true);
+    trigger.addEventListener('click', (e) => {
+      const target = trigger.dataset.section || trigger.dataset.target;
+      if (target) {
+        if (trigger.tagName === 'A') e.preventDefault();
+        navigateTo(target, true);
+      }
     });
   });
 

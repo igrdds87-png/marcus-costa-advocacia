@@ -32,73 +32,53 @@
     </div>
   </div>
 
-  <!-- Menu Superior Fixo: Ilha de Vidro (Desktop) + Orbe Expansível (Mobile) -->
-  <header class="site-header" id="site-header">
-    <button type="button" class="brand-name" data-target="inicio" aria-label="Voltar para a tela inicial">
-      MARCUS COSTA
-    </button>
+  <!-- Header Exclusivo Autocontido (Liquid Glass Desktop + Orbe Mobile) -->
+  <header id="mc-header">
+    <a href="#inicio" id="mc-brand" data-section="inicio">MARCUS COSTA</a>
 
-    <!-- Ilha Flutuante em Vidro Líquido (Desktop) -->
-    <nav class="desktop-nav" id="desktop-nav" aria-label="Navegação principal">
-      <span class="glass-pill-indicator" id="glass-pill-indicator" aria-hidden="true"></span>
-      <button type="button" class="island-link" data-target="sobre">SOBRE</button>
-      <button type="button" class="island-link" data-target="atuacao">ATUAÇÃO</button>
-      <button type="button" class="island-link" data-target="obra">OBRA</button>
-      <button type="button" class="island-link" data-target="midia">MÍDIA</button>
-      <button type="button" class="island-link island-link--plantao" data-target="contato">
-        <span class="pulse-dot" aria-hidden="true"></span>
-        <span>PLANTÃO 24H</span>
+    <nav id="mc-desktop-nav" aria-label="Navegação principal">
+      <div id="mc-nav-pill"></div>
+      <button type="button" class="mc-nav-link" data-section="sobre">SOBRE</button>
+      <button type="button" class="mc-nav-link" data-section="atuacao">ATUAÇÃO</button>
+      <button type="button" class="mc-nav-link" data-section="obra">OBRA</button>
+      <button type="button" class="mc-nav-link" data-section="midia">MÍDIA</button>
+      <button type="button" class="mc-nav-link mc-nav-urgent" data-section="contato">
+        <span class="mc-pulse-dot" aria-hidden="true"></span>PLANTÃO 24H
       </button>
     </nav>
 
-    <!-- Orbe em Vidro Líquido (Mobile) -->
-    <button
-      type="button"
-      class="mobile-orb-btn"
-      id="mobile-orb-btn"
-      aria-label="Abrir menu"
-      aria-expanded="false"
-      aria-controls="mobile-glass-menu"
-    >
-      <span class="orb-icon" aria-hidden="true">
-        <span class="orb-dot orb-dot--1"></span>
-        <span class="orb-dot orb-dot--2"></span>
-        <span class="orb-dot orb-dot--3"></span>
-        <span class="orb-dot orb-dot--4"></span>
-        <span class="orb-x orb-x--1"></span>
-        <span class="orb-x orb-x--2"></span>
-      </span>
+    <button type="button" id="mc-mobile-orb" aria-label="Abrir menu" aria-expanded="false" aria-controls="mc-mobile-drawer">
+      <span class="mc-orb-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     </button>
   </header>
 
-  <!-- Overlay + Painel Flutuante Expansível em Vidro Líquido (Mobile) -->
-  <div class="orb-backdrop" id="orb-backdrop" aria-hidden="true"></div>
-  <div class="mobile-glass-menu" id="mobile-glass-menu" aria-hidden="true">
-    <nav class="orb-nav" aria-label="Navegação mobile">
-      <button type="button" class="orb-nav-link" data-target="inicio">
-        <span class="orb-nav-num">01</span>
-        <span class="orb-nav-text">Início</span>
+  <div id="mc-orb-backdrop" aria-hidden="true"></div>
+  <div id="mc-mobile-drawer" aria-hidden="true">
+    <nav class="mc-drawer-nav" aria-label="Navegação mobile">
+      <button type="button" class="mc-drawer-link" data-section="inicio">
+        <span class="mc-drawer-num">01</span>
+        <span class="mc-drawer-text">Início</span>
       </button>
-      <button type="button" class="orb-nav-link" data-target="sobre">
-        <span class="orb-nav-num">02</span>
-        <span class="orb-nav-text">Sobre</span>
+      <button type="button" class="mc-drawer-link" data-section="sobre">
+        <span class="mc-drawer-num">02</span>
+        <span class="mc-drawer-text">Sobre</span>
       </button>
-      <button type="button" class="orb-nav-link" data-target="atuacao">
-        <span class="orb-nav-num">03</span>
-        <span class="orb-nav-text">Atuação</span>
+      <button type="button" class="mc-drawer-link" data-section="atuacao">
+        <span class="mc-drawer-num">03</span>
+        <span class="mc-drawer-text">Atuação</span>
       </button>
-      <button type="button" class="orb-nav-link" data-target="obra">
-        <span class="orb-nav-num">04</span>
-        <span class="orb-nav-text">Obra</span>
+      <button type="button" class="mc-drawer-link" data-section="obra">
+        <span class="mc-drawer-num">04</span>
+        <span class="mc-drawer-text">Obra</span>
       </button>
-      <button type="button" class="orb-nav-link" data-target="midia">
-        <span class="orb-nav-num">05</span>
-        <span class="orb-nav-text">Mídia</span>
+      <button type="button" class="mc-drawer-link" data-section="midia">
+        <span class="mc-drawer-num">05</span>
+        <span class="mc-drawer-text">Mídia</span>
       </button>
     </nav>
-    <div class="orb-panel-footer">
-      <button type="button" class="orb-plantao-pill" data-target="contato">
-        <span class="pulse-dot pulse-dot--live" aria-hidden="true"></span>
+    <div class="mc-drawer-footer">
+      <button type="button" class="mc-drawer-urgent" data-section="contato">
+        <span class="mc-pulse-dot" aria-hidden="true"></span>
         <span>PLANTÃO 24H</span>
       </button>
     </div>
