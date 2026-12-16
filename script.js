@@ -5,8 +5,11 @@
   const HASH_ALIASES = { plantao: 'contato' };
 
   const body = document.body;
-  const preloader = document.getElementById('preloader');
-  const screens = document.querySelectorAll('.screen');
+  const screensMap = {};
+  document.querySelectorAll('.screen').forEach((el) => {
+    screensMap[el.dataset.screen] = el;
+  });
+
   const navTriggers = document.querySelectorAll('[data-target]');
   const desktopLinks = document.querySelectorAll('.nav-link');
   const navLinksGroup = document.getElementById('nav-links-group');
@@ -14,33 +17,576 @@
   const mobileLinks = document.querySelectorAll('.mobile-nav-link');
   const mobileMenuBtn = document.getElementById('mobile-menu-btn');
   const mobileDrawer = document.getElementById('mobile-drawer');
+  const counterBtn = document.getElementById('screen-counter');
   const counterCurrent = document.getElementById('counter-current');
 
+  const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasGSAP = typeof window.gsap !== 'undefined';
+  const hasTHREE = typeof window.THREE !== 'undefined';
+
   let currentScreenId = 'inicio';
+  let isTransitioning = false;
+  let webglBgController = null;
+  let book3DController = null;
 
   /* ========================================================================
-     1. LINHA ATIVA DESLIZANTE NO MENU SUPERIOR
+     1. ENGINE WEBGL DE FUNDO NA CAPA (THREE.JS + CUSTOM GLSL FBM SHADER)
+     ======================================================================== */
+
+  function initWebGLBackground() {
+    const canvas = document.getElementById('webgl-bg');
+    if (!canvas || !hasTHREE) return null;
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+    } catch (e) {
+      return null;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+    const uniforms = {
+      uTime: { value: 0 },
+      uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+      uMouse: { value: new THREE.Vector2(0.5, 0.5) }
+    };
+
+    const vertexShader = `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = vec4(position, 1.0);
+      }
+    `;
+
+    const fragmentShader = `
+      precision highp float;
+      uniform float uTime;
+      uniform vec2 uResolution;
+      uniform vec2 uMouse;
+      varying vec2 vUv;
+
+      // Simplex 2D Noise
+      vec3 permute(vec3 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
+      float snoise(vec2 v) {
+        const vec4 C = vec4(0.211324865405187, 0.366025403784439,
+                           -0.577350269189626, 0.024390243902439);
+        vec2 i  = floor(v + dot(v, C.yy));
+        vec2 x0 = v - i + dot(i, C.xx);
+        vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+        vec4 x12 = x0.xyxy + C.xxzz;
+        x12.xy -= i1;
+        i = mod(i, 289.0);
+        vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+        vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
+        m = m * m;
+        m = m * m;
+        vec3 x = 2.0 * fract(p * C.www) - 1.0;
+        vec3 h = abs(x) - 0.5;
+        vec3 ox = floor(x + 0.5);
+        vec3 a0 = x - ox;
+        m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+        vec3 g;
+        g.x = a0.x * x0.x + h.x * x0.y;
+        g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+        return 130.0 * dot(m, g);
+      }
+
+      // Fractional Brownian Motion (5 oitavas)
+      float fbm(vec2 p) {
+        float value = 0.0;
+        float amplitude = 0.5;
+        mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+        for (int i = 0; i < 5; i++) {
+          value += amplitude * snoise(p);
+          p = rot * p * 2.02;
+          amplitude *= 0.5;
+        }
+        return value;
+      }
+
+      void main() {
+        vec2 st = gl_FragCoord.xy / uResolution.xy;
+        float aspect = uResolution.x / uResolution.y;
+        vec2 p = vec2((st.x - 0.5) * aspect, st.y - 0.5);
+
+        vec2 mouseOffset = (uMouse - 0.5) * 0.35;
+        float t = uTime * 0.09;
+
+        // Domain warping para seda líquida / névoa arquitetônica
+        vec2 q = vec2(
+          fbm(p * 1.35 + vec2(t, t * 0.6) + mouseOffset * 0.6),
+          fbm(p * 1.35 + vec2(-t * 0.7, t * 0.9) - mouseOffset * 0.4)
+        );
+
+        vec2 r = vec2(
+          fbm(p * 1.8 + 1.9 * q + vec2(1.7, 9.2) + t * 0.5),
+          fbm(p * 1.8 + 1.9 * q + vec2(8.3, 2.8) - t * 0.4)
+        );
+
+        float f = fbm(p * 1.5 + 1.6 * r);
+        float blend = clamp(f * 0.5 + 0.5, 0.0, 1.0);
+
+        // Paleta abissal: #060E1A -> #0F1D32 -> #1A2F4F + veios azul-prata
+        vec3 colAbyss  = vec3(0.024, 0.055, 0.102);
+        vec3 colNavy   = vec3(0.059, 0.114, 0.196);
+        vec3 colSlate  = vec3(0.102, 0.184, 0.310);
+        vec3 colSilver = vec3(0.560, 0.660, 0.790);
+
+        vec3 color = mix(colAbyss, colNavy, smoothstep(0.15, 0.65, blend));
+        color = mix(color, colSlate, smoothstep(0.45, 0.92, length(q) * 0.85));
+
+        // Sutis veios luminosos azul-prata
+        float vein = smoothstep(0.62, 0.96, abs(f + length(r) * 0.32));
+        color += colSilver * vein * 0.085;
+
+        // Resposta orgânica de luz próxima ao cursor
+        float mouseDist = distance(st, uMouse);
+        float glow = exp(-mouseDist * 3.2) * 0.075;
+        color += vec3(0.45, 0.62, 0.85) * glow;
+
+        // Vinheta editorial discreta
+        float vig = 1.0 - smoothstep(0.45, 1.35, length(p));
+        color *= mix(0.76, 1.0, vig);
+
+        gl_FragColor = vec4(color, 1.0);
+      }
+    `;
+
+    const material = new THREE.ShaderMaterial({
+      uniforms,
+      vertexShader,
+      fragmentShader,
+      depthWrite: false
+    });
+
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+    scene.add(mesh);
+
+    let targetMouseX = 0.5;
+    let targetMouseY = 0.5;
+    let isRunning = true;
+    let rafId = null;
+    const clock = new THREE.Clock();
+
+    window.addEventListener('mousemove', (e) => {
+      targetMouseX = e.clientX / window.innerWidth;
+      targetMouseY = 1.0 - e.clientY / window.innerHeight;
+    });
+
+    window.addEventListener('resize', () => {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
+    });
+
+    function renderLoop() {
+      if (!isRunning) return;
+      rafId = requestAnimationFrame(renderLoop);
+      uniforms.uTime.value += clock.getDelta();
+      uniforms.uMouse.value.x += (targetMouseX - uniforms.uMouse.value.x) * 0.05;
+      uniforms.uMouse.value.y += (targetMouseY - uniforms.uMouse.value.y) * 0.05;
+      renderer.render(scene, camera);
+    }
+
+    renderLoop();
+
+    return {
+      canvas,
+      setActive(active) {
+        if (active) {
+          if (!isRunning) {
+            isRunning = true;
+            clock.getDelta();
+            renderLoop();
+          }
+          if (hasGSAP) {
+            gsap.to(canvas, { opacity: 1, duration: 0.7, ease: 'power2.out' });
+          } else {
+            canvas.style.opacity = '1';
+          }
+        } else {
+          if (hasGSAP) {
+            gsap.to(canvas, {
+              opacity: 0,
+              duration: 0.6,
+              ease: 'power2.inOut',
+              onComplete: () => {
+                isRunning = false;
+                if (rafId) cancelAnimationFrame(rafId);
+              }
+            });
+          } else {
+            canvas.style.opacity = '0';
+            isRunning = false;
+          }
+        }
+      }
+    };
+  }
+
+  /* ========================================================================
+     2. LIVRO 3D INTERATIVO REAL NA ABA OBRA (THREE.JS + CANVAS 2D TEXTURE)
+     ======================================================================== */
+
+  function createFrontCoverTexture() {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 1536;
+    const ctx = c.getContext('2d');
+
+    // Fundo azul marinho quase preto (#0B1628) com leve gradiente editorial
+    const grad = ctx.createLinearGradient(0, 0, c.width, c.height);
+    grad.addColorStop(0, '#12223B');
+    grad.addColorStop(0.5, '#0B1628');
+    grad.addColorStop(1, '#070F1C');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    // Vinco sutil da lombada à esquerda
+    const crease = ctx.createLinearGradient(0, 0, 72, 0);
+    crease.addColorStop(0, 'rgba(255,255,255,0.08)');
+    crease.addColorStop(0.45, 'rgba(0,0,0,0.38)');
+    crease.addColorStop(0.55, 'rgba(255,255,255,0.05)');
+    crease.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = crease;
+    ctx.fillRect(0, 0, 72, c.height);
+
+    // Filete minimalista prateado interno
+    ctx.strokeStyle = 'rgba(184, 196, 212, 0.28)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(96, 86, c.width - 156, c.height - 172);
+
+    const centerX = c.width / 2 + 16;
+    ctx.textAlign = 'center';
+
+    // Autor no topo
+    ctx.fillStyle = 'rgba(240, 239, 234, 0.78)';
+    ctx.font = '300 28px Inter, sans-serif';
+    ctx.fillText('MARCUS VINÍCIUS', centerX, 240);
+    ctx.fillText('VASCONCELOS DA COSTA', centerX, 282);
+
+    // Linha horizontal prateada acima do título
+    ctx.fillStyle = 'rgba(184, 196, 212, 0.5)';
+    ctx.fillRect(centerX - 64, 560, 128, 2);
+
+    // Título serifado
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '400 84px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('AUDIÊNCIA', centerX, 680);
+    ctx.fillText('DE CUSTÓDIA', centerX, 772);
+
+    // Subtítulo em itálico
+    ctx.fillStyle = 'rgba(218, 226, 238, 0.9)';
+    ctx.font = 'italic 300 54px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('Questões Práticas', centerX, 862);
+
+    // Linha horizontal prateada abaixo do subtítulo
+    ctx.fillStyle = 'rgba(184, 196, 212, 0.5)';
+    ctx.fillRect(centerX - 64, 926, 128, 2);
+
+    // Selo Editora Viseu na base
+    ctx.fillStyle = 'rgba(184, 196, 212, 0.65)';
+    ctx.font = '400 24px Inter, sans-serif';
+    ctx.fillText('EDITORA VISEU', centerX, 1360);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  function createBackCoverTexture() {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 1536;
+    const ctx = c.getContext('2d');
+
+    const grad = ctx.createLinearGradient(0, 0, c.width, c.height);
+    grad.addColorStop(0, '#0E1C32');
+    grad.addColorStop(1, '#070F1C');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    ctx.strokeStyle = 'rgba(184, 196, 212, 0.2)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(86, 86, c.width - 172, c.height - 172);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(240, 239, 234, 0.68)';
+    ctx.font = 'italic 300 42px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('Garantias fundamentais e', c.width / 2, 720);
+    ctx.fillText('prática no Processo Penal.', c.width / 2, 776);
+
+    ctx.fillStyle = 'rgba(184, 196, 212, 0.55)';
+    ctx.font = '400 22px Inter, sans-serif';
+    ctx.fillText('OAB/AP 4106  ·  EDITORA VISEU', c.width / 2, 1360);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function createSpineTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 1536;
+    const ctx = c.getContext('2d');
+
+    ctx.fillStyle = '#091323';
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    ctx.fillStyle = 'rgba(184, 196, 212, 0.3)';
+    ctx.fillRect(24, 96, c.width - 48, 2);
+    ctx.fillRect(24, c.height - 98, c.width - 48, 2);
+
+    ctx.save();
+    ctx.translate(c.width / 2, c.height / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#F0EFEA';
+    ctx.font = '400 40px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('AUDIÊNCIA DE CUSTÓDIA  ·  MARCUS COSTA', 0, 0);
+    ctx.restore();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function createPagesTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 512;
+    const ctx = c.getContext('2d');
+
+    ctx.fillStyle = '#EAE6DC';
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    for (let x = 0; x < c.width; x += 3) {
+      ctx.fillStyle = x % 6 === 0 ? 'rgba(110, 102, 90, 0.18)' : 'rgba(255, 255, 255, 0.45)';
+      ctx.fillRect(x, 0, 1, c.height);
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  function initBook3D() {
+    const canvas = document.getElementById('book-3d-canvas');
+    if (!canvas || !hasTHREE) return null;
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch (e) {
+      return null;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+    camera.position.set(0, 0.15, 6.2);
+
+    // Iluminação de estúdio
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 0.95);
+    keyLight.position.set(4, 6, 5);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x9ab6db, 0.45);
+    rimLight.position.set(-5, -2, -4);
+    scene.add(rimLight);
+
+    const pointerLight = new THREE.PointLight(0xd8e6fa, 0.55, 14);
+    pointerLight.position.set(2, 1.5, 4);
+    scene.add(pointerLight);
+
+    // Geometria realista de livro capa dura (largura, altura, espessura)
+    const pagesTex = createPagesTexture();
+    const pagesMat = new THREE.MeshStandardMaterial({ map: pagesTex, roughness: 0.85, metalness: 0.02 });
+    const frontMat = new THREE.MeshPhysicalMaterial({
+      map: createFrontCoverTexture(),
+      roughness: 0.52,
+      metalness: 0.08,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.45
+    });
+    const backMat = new THREE.MeshPhysicalMaterial({
+      map: createBackCoverTexture(),
+      roughness: 0.55,
+      metalness: 0.06,
+      clearcoat: 0.18,
+      clearcoatRoughness: 0.5
+    });
+    const spineMat = new THREE.MeshPhysicalMaterial({
+      map: createSpineTexture(),
+      roughness: 0.48,
+      metalness: 0.08,
+      clearcoat: 0.25,
+      clearcoatRoughness: 0.4
+    });
+
+    // Ordem das faces no BoxGeometry: [+x direita(páginas), -x esquerda(lombada), +y topo(páginas), -y base(páginas), +z frente(capa), -z trás(contracapa)]
+    const bookGeo = new THREE.BoxGeometry(2.15, 3.22, 0.34);
+    const bookMesh = new THREE.Mesh(bookGeo, [
+      pagesMat,
+      spineMat,
+      pagesMat,
+      pagesMat,
+      frontMat,
+      backMat
+    ]);
+
+    const bookGroup = new THREE.Group();
+    bookGroup.add(bookMesh);
+    scene.add(bookGroup);
+
+    // Estado de rotação com inércia/amortecimento suave
+    let targetRotY = -0.36;
+    let targetRotX = 0.08;
+    let currentRotY = targetRotY;
+    let currentRotX = targetRotX;
+    let isDragging = false;
+    let prevX = 0;
+    let prevY = 0;
+    let isActive = false;
+    let rafId = null;
+    const clock = new THREE.Clock();
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      renderer.setSize(rect.width, rect.height, false);
+      camera.aspect = rect.width / rect.height;
+      camera.updateProjectionMatrix();
+    }
+
+    function onPointerDown(e) {
+      isDragging = true;
+      prevX = e.clientX;
+      prevY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    }
+
+    function onPointerMove(e) {
+      const rect = canvas.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+      pointerLight.position.set(nx * 4.5, ny * 3.5, 4.2);
+
+      if (!isDragging) return;
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      prevX = e.clientX;
+      prevY = e.clientY;
+
+      targetRotY += dx * 0.011;
+      targetRotX += dy * 0.008;
+      targetRotX = Math.max(-0.75, Math.min(0.75, targetRotX));
+    }
+
+    function onPointerUp(e) {
+      isDragging = false;
+      try {
+        canvas.releasePointerCapture(e.pointerId);
+      } catch (_) {}
+    }
+
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerUp);
+    window.addEventListener('resize', resize);
+
+    function renderLoop() {
+      if (!isActive) return;
+      rafId = requestAnimationFrame(renderLoop);
+      const elapsed = clock.getElapsedTime();
+
+      if (!isDragging) {
+        targetRotY += 0.0032;
+      }
+
+      currentRotY += (targetRotY - currentRotY) * 0.08;
+      currentRotX += (targetRotX - currentRotX) * 0.08;
+
+      bookGroup.rotation.y = currentRotY;
+      bookGroup.rotation.x = currentRotX;
+      bookGroup.position.y = Math.sin(elapsed * 1.4) * 0.065;
+
+      renderer.render(scene, camera);
+    }
+
+    // Atualiza texturas quando as fontes carregarem
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        frontMat.map = createFrontCoverTexture();
+        frontMat.needsUpdate = true;
+        backMat.map = createBackCoverTexture();
+        backMat.needsUpdate = true;
+        spineMat.map = createSpineTexture();
+        spineMat.needsUpdate = true;
+      });
+    }
+
+    return {
+      setActive(active) {
+        isActive = active;
+        if (active) {
+          resize();
+          renderLoop();
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+        }
+      }
+    };
+  }
+
+  /* ========================================================================
+     3. MENU INTELIGENTE (INDICADOR DESLIZANTE VIA GSAP) + CONTADOR 01 / 06
      ======================================================================== */
 
   function updateNavIndicator(targetId) {
     if (!navIndicator || !navLinksGroup) return;
     const activeLink = navLinksGroup.querySelector(`.nav-link[data-target="${targetId}"]`);
     if (!activeLink) {
-      navIndicator.style.opacity = '0';
+      if (hasGSAP) {
+        gsap.to(navIndicator, { opacity: 0, duration: 0.3, ease: 'power2.out' });
+      } else {
+        navIndicator.style.opacity = '0';
+      }
       return;
     }
-    const groupRect = navLinksGroup.getBoundingClientRect();
-    const linkRect = activeLink.getBoundingClientRect();
-    const offsetX = linkRect.left - groupRect.left;
 
-    navIndicator.style.width = `${linkRect.width}px`;
-    navIndicator.style.transform = `translateX(${offsetX}px)`;
-    navIndicator.style.opacity = '1';
+    const offsetLeft = activeLink.offsetLeft;
+    const offsetWidth = activeLink.offsetWidth;
+
+    if (hasGSAP) {
+      gsap.to(navIndicator, {
+        x: offsetLeft,
+        width: offsetWidth,
+        opacity: 1,
+        duration: 0.55,
+        ease: 'expo.out'
+      });
+    } else {
+      navIndicator.style.transform = `translateX(${offsetLeft}px)`;
+      navIndicator.style.width = `${offsetWidth}px`;
+      navIndicator.style.opacity = '1';
+    }
   }
-
-  /* ========================================================================
-     2. CONTADOR MINIMALISTA DE SEÇÃO (01 / 06)
-     ======================================================================== */
 
   function updateCounter(targetId) {
     if (!counterCurrent) return;
@@ -48,16 +594,80 @@
     const formatted = String(index + 1).padStart(2, '0');
     if (counterCurrent.textContent === formatted) return;
 
-    counterCurrent.classList.add('is-changing');
-    setTimeout(() => {
+    if (hasGSAP && !prefersReducedMotion) {
+      gsap.to(counterCurrent, {
+        yPercent: -100,
+        opacity: 0,
+        duration: 0.2,
+        ease: 'power2.in',
+        onComplete: () => {
+          counterCurrent.textContent = formatted;
+          gsap.fromTo(
+            counterCurrent,
+            { yPercent: 100, opacity: 0 },
+            { yPercent: 0, opacity: 1, duration: 0.35, ease: 'power3.out' }
+          );
+        }
+      });
+    } else {
       counterCurrent.textContent = formatted;
-      counterCurrent.classList.remove('is-changing');
-    }, 180);
+    }
   }
 
   /* ========================================================================
-     3. GAVETA MOBILE & NAVEGAÇÃO ENTRE TELAS
+     4. COREOGRAFIA DE TRANSIÇÃO ENTRE TELAS (GSAP TIMELINE)
      ======================================================================== */
+
+  function animateScreenIn(screenEl) {
+    if (!hasGSAP || prefersReducedMotion) return;
+
+    const rises = screenEl.querySelectorAll('.anim-rise');
+    const fades = screenEl.querySelectorAll('.anim-fade');
+    const medias = screenEl.querySelectorAll('.anim-media');
+
+    const tl = gsap.timeline();
+
+    if (rises.length) {
+      tl.fromTo(
+        rises,
+        { yPercent: 105, opacity: 0 },
+        { yPercent: 0, opacity: 1, duration: 0.85, stagger: 0.08, ease: 'power4.out' },
+        0.04
+      );
+    }
+
+    if (fades.length) {
+      tl.fromTo(
+        fades,
+        { y: 20, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.72, stagger: 0.07, ease: 'power3.out' },
+        0.16
+      );
+    }
+
+    if (medias.length) {
+      medias.forEach((media) => {
+        const img = media.querySelector('img');
+        tl.fromTo(
+          media,
+          { clipPath: 'inset(0% 0% 100% 0%)' },
+          { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.95, ease: 'power4.out' },
+          0.1
+        );
+        if (img) {
+          const isSobre = img.classList.contains('editorial-photo');
+          const endScale = isSobre ? 1.38 : 1.0;
+          const startScale = isSobre ? 1.48 : 1.08;
+          tl.fromTo(
+            img,
+            { scale: startScale },
+            { scale: endScale, duration: 1.15, ease: 'power3.out' },
+            0.1
+          );
+        }
+      });
+    }
+  }
 
   function setDrawerState(isOpen) {
     if (!mobileMenuBtn || !mobileDrawer) return;
@@ -68,31 +678,34 @@
     mobileMenuBtn.style.color = isOpen ? '#FFFFFF' : '';
   }
 
-  function navigateTo(rawId, updateHash = true) {
+  function navigateTo(rawId, updateHash = true, instant = false) {
     const mapped = HASH_ALIASES[rawId] || rawId;
     const targetId = VALID_SCREENS.includes(mapped) ? mapped : 'inicio';
+
+    if (targetId === currentScreenId && !instant) {
+      setDrawerState(false);
+      return;
+    }
+
+    const prevScreen = screensMap[currentScreenId];
+    const nextScreen = screensMap[targetId];
+    if (!nextScreen) return;
+
     currentScreenId = targetId;
-
     body.setAttribute('data-active', targetId);
-
-    screens.forEach((screen) => {
-      const isActive = screen.dataset.screen === targetId;
-      screen.classList.toggle('is-active', isActive);
-      if (isActive && window.innerWidth < 900) {
-        screen.scrollTop = 0;
-      }
-    });
 
     desktopLinks.forEach((link) => {
       link.classList.toggle('is-current', link.dataset.target === targetId);
     });
-
     mobileLinks.forEach((link) => {
       link.classList.toggle('is-current', link.dataset.target === targetId);
     });
 
     updateNavIndicator(targetId);
     updateCounter(targetId);
+
+    if (webglBgController) webglBgController.setActive(targetId === 'inicio');
+    if (book3DController) book3DController.setActive(targetId === 'obra');
 
     if (updateHash) {
       const nextHash = targetId === 'inicio' ? '' : `#${targetId}`;
@@ -102,7 +715,164 @@
     }
 
     setDrawerState(false);
+
+    if (instant || !hasGSAP || prefersReducedMotion || !prevScreen || prevScreen === nextScreen) {
+      Object.values(screensMap).forEach((s) => {
+        const active = s === nextScreen;
+        s.classList.toggle('is-active', active);
+        if (hasGSAP) gsap.set(s, { opacity: active ? 1 : 0, visibility: active ? 'visible' : 'hidden', y: 0 });
+      });
+      if (window.innerWidth < 900) nextScreen.scrollTop = 0;
+      if (!instant) animateScreenIn(nextScreen);
+      return;
+    }
+
+    if (isTransitioning) return;
+    isTransitioning = true;
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        isTransitioning = false;
+      }
+    });
+
+    tl.to(prevScreen, {
+      opacity: 0,
+      y: -14,
+      duration: 0.28,
+      ease: 'power2.in',
+      onComplete: () => {
+        prevScreen.classList.remove('is-active');
+        gsap.set(prevScreen, { visibility: 'hidden', y: 0 });
+      }
+    }).add(() => {
+      nextScreen.classList.add('is-active');
+      if (window.innerWidth < 900) nextScreen.scrollTop = 0;
+      gsap.set(nextScreen, { visibility: 'visible', opacity: 0, y: 0 });
+      gsap.to(nextScreen, { opacity: 1, duration: 0.38, ease: 'power2.out' });
+      animateScreenIn(nextScreen);
+    });
   }
+
+  /* ========================================================================
+     5. INTERAÇÕES DESKTOP VIA GSAP QUICKTO (MAGNÉTICO, PARALLAX, REVISTAS 3D)
+     ======================================================================== */
+
+  function initDesktopInteractions() {
+    if (!isFinePointer || prefersReducedMotion || !hasGSAP) return;
+
+    // Botões Pílula Magnéticos (máx 6px)
+    document.querySelectorAll('.magnetic-btn').forEach((btn) => {
+      const xTo = gsap.quickTo(btn, 'x', { duration: 0.45, ease: 'power3.out' });
+      const yTo = gsap.quickTo(btn, 'y', { duration: 0.45, ease: 'power3.out' });
+
+      btn.addEventListener('mousemove', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const relX = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+        const relY = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+        xTo(Math.max(-6, Math.min(6, relX * 6)));
+        yTo(Math.max(-6, Math.min(6, relY * 6)));
+      });
+
+      btn.addEventListener('mouseleave', () => {
+        xTo(0);
+        yTo(0);
+      });
+    });
+
+    // Leve Parallax no Retrato da Capa
+    const heroFrame = document.getElementById('hero-parallax');
+    if (heroFrame) {
+      const hxTo = gsap.quickTo(heroFrame, 'x', { duration: 0.7, ease: 'power3.out' });
+      const hyTo = gsap.quickTo(heroFrame, 'y', { duration: 0.7, ease: 'power3.out' });
+
+      window.addEventListener('mousemove', (e) => {
+        if (currentScreenId !== 'inicio') return;
+        const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+        const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+        hxTo(nx * -10);
+        hyTo(ny * -8);
+      });
+    }
+
+    // Parallax 3D nas Capas de Revista (#midia) com gsap.quickTo
+    document.querySelectorAll('.tilt-magazine').forEach((card) => {
+      const rxTo = gsap.quickTo(card, 'rotationX', { duration: 0.5, ease: 'power3.out' });
+      const ryTo = gsap.quickTo(card, 'rotationY', { duration: 0.5, ease: 'power3.out' });
+
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        card.classList.add('is-tilting');
+        ryTo((px - 0.5) * 16);
+        rxTo((0.5 - py) * 16);
+        card.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`);
+        card.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`);
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.classList.remove('is-tilting');
+        rxTo(0);
+        ryTo(0);
+      });
+    });
+  }
+
+  /* ========================================================================
+     6. PRELOADER CINEMATOGRÁFICO (00 -> 100 + CORTINA EXPO.INOUT)
+     ======================================================================== */
+
+  function runPreloader(initialScreenId) {
+    const preloader = document.getElementById('preloader');
+    const counterEl = document.getElementById('preloader-counter');
+    const nameEl = document.getElementById('preloader-name');
+    const lineEl = document.getElementById('preloader-line');
+
+    if (!preloader || !hasGSAP || prefersReducedMotion) {
+      if (preloader) preloader.style.display = 'none';
+      animateScreenIn(screensMap[initialScreenId]);
+      return;
+    }
+
+    const state = { val: 0 };
+    const tl = gsap.timeline({
+      onComplete: () => {
+        preloader.style.display = 'none';
+      }
+    });
+
+    tl.to(nameEl, { opacity: 1, duration: 0.6, ease: 'power2.out' }, 0.08)
+      .to(lineEl, { scaleX: 1, duration: 1.05, ease: 'power3.inOut' }, 0.1)
+      .to(
+        state,
+        {
+          val: 100,
+          duration: 1.15,
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            if (counterEl) counterEl.textContent = String(Math.round(state.val)).padStart(2, '0');
+          }
+        },
+        0.05
+      )
+      .to(
+        preloader,
+        {
+          yPercent: -100,
+          duration: 0.85,
+          ease: 'expo.inOut',
+          onStart: () => {
+            animateScreenIn(screensMap[initialScreenId]);
+          }
+        },
+        '+=0.08'
+      );
+  }
+
+  /* ========================================================================
+     INICIALIZAÇÃO
+     ======================================================================== */
 
   navTriggers.forEach((trigger) => {
     trigger.addEventListener('click', () => {
@@ -111,179 +881,52 @@
     });
   });
 
-  if (mobileMenuBtn) {
-    mobileMenuBtn.addEventListener('click', () => {
-      const isOpen = mobileDrawer.classList.contains('is-open');
-      setDrawerState(!isOpen);
+  if (counterBtn) {
+    counterBtn.addEventListener('click', () => {
+      const nextIndex = (VALID_SCREENS.indexOf(currentScreenId) + 1) % VALID_SCREENS.length;
+      navigateTo(VALID_SCREENS[nextIndex], true);
     });
   }
 
-  /* Navegação por Teclado (Setas Esquerda/Direita + Escape) */
+  if (mobileMenuBtn) {
+    mobileMenuBtn.addEventListener('click', () => {
+      setDrawerState(!mobileDrawer.classList.contains('is-open'));
+    });
+  }
+
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && mobileDrawer && mobileDrawer.classList.contains('is-open')) {
       setDrawerState(false);
       return;
     }
-
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (mobileDrawer && mobileDrawer.classList.contains('is-open')) return;
 
     const currentIndex = VALID_SCREENS.indexOf(currentScreenId);
     if (event.key === 'ArrowRight') {
-      const nextIndex = (currentIndex + 1) % VALID_SCREENS.length;
-      navigateTo(VALID_SCREENS[nextIndex], true);
+      navigateTo(VALID_SCREENS[(currentIndex + 1) % VALID_SCREENS.length], true);
     } else if (event.key === 'ArrowLeft') {
-      const prevIndex = (currentIndex - 1 + VALID_SCREENS.length) % VALID_SCREENS.length;
-      navigateTo(VALID_SCREENS[prevIndex], true);
+      navigateTo(VALID_SCREENS[(currentIndex - 1 + VALID_SCREENS.length) % VALID_SCREENS.length], true);
     }
   });
 
-  function syncFromHash() {
+  window.addEventListener('hashchange', () => {
     const hash = window.location.hash.replace('#', '').trim();
     navigateTo(hash || 'inicio', false);
-  }
+  });
 
-  window.addEventListener('hashchange', syncFromHash);
   window.addEventListener('resize', () => updateNavIndicator(currentScreenId));
-  syncFromHash();
 
-  /* Tela de Carregamento Personalizada (~1.5s) */
-  window.addEventListener('load', () => {
-    updateNavIndicator(currentScreenId);
-    setTimeout(() => {
-      if (preloader) preloader.classList.add('is-done');
-    }, 1450);
-  });
+  // Boot
+  webglBgController = initWebGLBackground();
+  book3DController = initBook3D();
+  initDesktopInteractions();
 
-  /* ========================================================================
-     4. INTERAÇÕES DESKTOP (CURSOR EDITORIAL, AMBIENT GLOW, MAGNÉTICO, 3D)
-     ======================================================================== */
+  const initialHash = window.location.hash.replace('#', '').trim();
+  const initialId = VALID_SCREENS.includes(HASH_ALIASES[initialHash] || initialHash)
+    ? (HASH_ALIASES[initialHash] || initialHash)
+    : 'inicio';
 
-  const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (!isFinePointer || prefersReducedMotion) return;
-
-  const cursorDot = document.getElementById('cursor-dot');
-  const cursorRing = document.getElementById('cursor-ring');
-  const ambientGlow = document.getElementById('ambient-glow');
-
-  if (cursorDot && cursorRing) {
-    body.classList.add('has-custom-cursor');
-
-    let mouseX = window.innerWidth / 2;
-    let mouseY = window.innerHeight / 2;
-    let ringX = mouseX;
-    let ringY = mouseY;
-    let glowX = mouseX;
-    let glowY = mouseY;
-    let isVisible = false;
-
-    document.addEventListener('mousemove', (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      if (!isVisible) {
-        isVisible = true;
-        body.classList.add('cursor-visible');
-      }
-    });
-
-    document.addEventListener('mouseleave', () => {
-      isVisible = false;
-      body.classList.remove('cursor-visible', 'cursor-hover', 'cursor-view');
-    });
-
-    // Delegação de hover para links, botões e itens com "VER ↗"
-    document.addEventListener('mouseover', (e) => {
-      const viewEl = e.target.closest('[data-cursor="view"]');
-      if (viewEl) {
-        body.classList.add('cursor-view');
-        body.classList.remove('cursor-hover');
-        return;
-      }
-      const interactiveEl = e.target.closest('a, button');
-      if (interactiveEl) {
-        body.classList.add('cursor-hover');
-        body.classList.remove('cursor-view');
-      }
-    });
-
-    document.addEventListener('mouseout', (e) => {
-      const related = e.relatedTarget;
-      if (!related || !related.closest('[data-cursor="view"]')) {
-        body.classList.remove('cursor-view');
-      }
-      if (!related || !related.closest('a, button')) {
-        body.classList.remove('cursor-hover');
-      }
-    });
-
-    // Loop único otimizado com requestAnimationFrame
-    function animatePointer() {
-      // Ponto central acompanha direto
-      cursorDot.style.transform = `translate3d(${mouseX - 2.5}px, ${mouseY - 2.5}px, 0)`;
-
-      // Anel externo com lerp suave
-      ringX += (mouseX - ringX) * 0.16;
-      ringY += (mouseY - ringY) * 0.16;
-      const ringW = cursorRing.offsetWidth || 34;
-      const ringH = cursorRing.offsetHeight || 34;
-      cursorRing.style.transform = `translate3d(${ringX - ringW / 2}px, ${ringY - ringH / 2}px, 0)`;
-
-      // Iluminação ambiente ainda mais lenta e orgânica
-      if (ambientGlow) {
-        glowX += (mouseX - glowX) * 0.045;
-        glowY += (mouseY - glowY) * 0.045;
-        ambientGlow.style.setProperty('--glow-x', `${glowX.toFixed(1)}px`);
-        ambientGlow.style.setProperty('--glow-y', `${glowY.toFixed(1)}px`);
-      }
-
-      requestAnimationFrame(animatePointer);
-    }
-
-    requestAnimationFrame(animatePointer);
-  }
-
-  /* Botões Pílula Magnéticos */
-  const magneticButtons = document.querySelectorAll('.magnetic-btn');
-  magneticButtons.forEach((btn) => {
-    const strength = 0.22;
-
-    btn.addEventListener('mousemove', (e) => {
-      const rect = btn.getBoundingClientRect();
-      const relX = e.clientX - (rect.left + rect.width / 2);
-      const relY = e.clientY - (rect.top + rect.height / 2);
-      btn.style.transform = `translate3d(${(relX * strength).toFixed(1)}px, ${(relY * strength).toFixed(1)}px, 0)`;
-    });
-
-    btn.addEventListener('mouseleave', () => {
-      btn.style.transform = 'translate3d(0, 0, 0)';
-    });
-  });
-
-  /* Perspectiva 3D e Reflexo Especular (Livro e Revistas) */
-  const tiltCards = document.querySelectorAll('.tilt-card');
-  tiltCards.forEach((card) => {
-    const maxDeg = parseFloat(card.dataset.tiltMax) || 7;
-    const isBook = card.classList.contains('book-mockup');
-
-    card.addEventListener('mousemove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / rect.width;
-      const py = (e.clientY - rect.top) / rect.height;
-
-      const rotateY = (px - 0.5) * (maxDeg * 2);
-      const rotateX = (0.5 - py) * (maxDeg * 2);
-
-      card.classList.add('is-tilting');
-      card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateZ(6px)`;
-      card.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`);
-      card.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`);
-    });
-
-    card.addEventListener('mouseleave', () => {
-      card.classList.remove('is-tilting');
-      card.style.transform = isBook ? 'rotateY(-6deg) rotateX(2deg)' : 'rotateX(0deg) rotateY(0deg)';
-    });
-  });
+  navigateTo(initialId, false, true);
+  runPreloader(initialId);
 })();

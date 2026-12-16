@@ -1,31 +1,29 @@
 /* ==========================================================================
    MARCUS COSTA — ADVOCACIA CRIMINAL ESPECIALIZADA
-   Direção de Arte Editorial Contemporânea (100vh Desktop)
+   Direção de Arte Editorial Cinematográfica (100vw x 100vh Desktop)
    ========================================================================== */
 
 :root {
-  /* Capa / Hero (Azul Marinho Profundo Fixo) */
+  /* Capa / Hero (Azul Marinho Abissal) */
+  --navy-abyss: #07101E;
   --navy: #0F1D32;
-  --navy-deep: #0B1626;
   --hero-text: #FFFFFF;
-  --hero-muted: rgba(255, 255, 255, 0.72);
+  --hero-muted: rgba(255, 255, 255, 0.74);
   --hero-silver: #B8C4D4;
-  --hero-line: rgba(255, 255, 255, 0.22);
 
   /* Tema Claro (Demais Telas) */
-  --bg: #F8F7F4;
-  --surface: #F0EEEA;
-  --text: #1A1C20;
-  --text-muted: #5C616B;
-  --hairline: rgba(26, 28, 32, 0.11);
+  --bg: #F7F6F2;
+  --surface: #ECEAE3;
+  --text: #141619;
+  --text-muted: #5A5F68;
+  --hairline: rgba(20, 22, 25, 0.11);
   --pill-bg: #0F1D32;
-  --pill-text: #F8F7F4;
-  --pill-fill: #233858;
+  --pill-text: #F7F6F2;
+  --pill-fill: #203452;
   --pill-fill-text: #FFFFFF;
-  --pill-outline-border: rgba(26, 28, 32, 0.28);
-  --pill-outline-fill: #1A1C20;
-  --pill-outline-fill-text: #F8F7F4;
-  --ambient-opacity: 0;
+  --pill-outline-border: rgba(20, 22, 25, 0.28);
+  --pill-outline-fill: #141619;
+  --pill-outline-fill-text: #F7F6F2;
 
   /* Tipografia */
   --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
@@ -41,23 +39,22 @@
 /* Tema Escuro Automático (Demais Telas) */
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121316;
-    --surface: #1A1C20;
-    --text: #F2F1EE;
-    --text-muted: #9FA4AE;
-    --hairline: rgba(242, 241, 238, 0.11);
-    --pill-bg: #F2F1EE;
-    --pill-text: #121316;
-    --pill-fill: #2A2E37;
-    --pill-fill-text: #F2F1EE;
-    --pill-outline-border: rgba(242, 241, 238, 0.28);
-    --pill-outline-fill: #F2F1EE;
-    --pill-outline-fill-text: #121316;
-    --ambient-opacity: 1;
+    --bg: #0E1013;
+    --surface: #171A20;
+    --text: #F0EFEA;
+    --text-muted: #9BA0AA;
+    --hairline: rgba(240, 239, 234, 0.11);
+    --pill-bg: #F0EFEA;
+    --pill-text: #0E1013;
+    --pill-fill: #282C35;
+    --pill-fill-text: #F0EFEA;
+    --pill-outline-border: rgba(240, 239, 234, 0.28);
+    --pill-outline-fill: #F0EFEA;
+    --pill-outline-fill-text: #0E1013;
   }
 }
 
-/* Reset Limpo */
+/* Reset Limpo — Cursor Nativo Preservado */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -69,7 +66,7 @@ html, body {
   height: 100%;
   font-family: var(--font-sans);
   font-weight: 300;
-  background-color: var(--navy);
+  background-color: var(--navy-abyss);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -96,221 +93,82 @@ img {
 }
 
 /* ==========================================================================
-   1. TEXTURA EDITORIAL (FILM GRAIN) + ILUMINAÇÃO AMBIENTE
+   ENGINE WEBGL DE FUNDO + FILM GRAIN EDITORIAL
    ========================================================================== */
+
+#webgl-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  pointer-events: none;
+  display: block;
+}
 
 .film-grain {
   position: fixed;
   inset: 0;
   z-index: 9000;
   pointer-events: none;
-  opacity: 0.036;
+  opacity: 0.03;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 200px 200px;
 }
 
-.ambient-glow {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: var(--ambient-opacity);
-  transition: opacity 0.8s var(--ease-editorial);
-  background: radial-gradient(
-    640px circle at var(--glow-x, 50%) var(--glow-y, 50%),
-    rgba(164, 192, 232, 0.065),
-    transparent 68%
-  );
-}
-
-body[data-active="inicio"] .ambient-glow {
-  opacity: 1;
-  background: radial-gradient(
-    700px circle at var(--glow-x, 50%) var(--glow-y, 50%),
-    rgba(130, 168, 224, 0.095),
-    transparent 65%
-  );
-}
-
 /* ==========================================================================
-   2. CURSOR EDITORIAL PERSONALIZADO (APENAS DESKTOP / POINTER FINE)
-   ========================================================================== */
-
-.cursor-dot,
-.cursor-ring {
-  display: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  body.has-custom-cursor,
-  body.has-custom-cursor a,
-  body.has-custom-cursor button {
-    cursor: none;
-  }
-
-  .cursor-dot {
-    display: block;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background-color: var(--text);
-    pointer-events: none;
-    z-index: 9500;
-    opacity: 0;
-    will-change: transform, opacity;
-    transition: opacity 0.25s ease, background-color 0.35s ease;
-  }
-
-  .cursor-ring {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: 1px solid rgba(26, 28, 32, 0.38);
-    pointer-events: none;
-    z-index: 9499;
-    opacity: 0;
-    will-change: transform, width, height, opacity;
-    transition:
-      width 0.35s var(--ease-kinetic),
-      height 0.35s var(--ease-kinetic),
-      background-color 0.35s ease,
-      border-color 0.35s ease,
-      opacity 0.25s ease;
-  }
-
-  .cursor-ring-label {
-    font-family: var(--font-sans);
-    font-size: 0.6rem;
-    font-weight: 400;
-    letter-spacing: 0.16em;
-    color: #FFFFFF;
-    opacity: 0;
-    transform: scale(0.85);
-    transition: opacity 0.25s ease, transform 0.3s var(--ease-kinetic);
-    white-space: nowrap;
-  }
-
-  body.cursor-visible .cursor-dot,
-  body.cursor-visible .cursor-ring {
-    opacity: 1;
-  }
-
-  body[data-active="inicio"] .cursor-dot {
-    background-color: #FFFFFF;
-  }
-
-  body[data-active="inicio"] .cursor-ring {
-    border-color: rgba(255, 255, 255, 0.42);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .cursor-ring {
-      border-color: rgba(242, 241, 238, 0.38);
-    }
-  }
-
-  /* Estado Hover em Links e Botões */
-  body.cursor-hover .cursor-ring {
-    width: 50px;
-    height: 50px;
-    border-color: currentColor;
-  }
-
-  /* Estado View (Livro, Revistas, Destaque) */
-  body.cursor-view .cursor-dot {
-    opacity: 0;
-  }
-
-  body.cursor-view .cursor-ring {
-    width: 78px;
-    height: 78px;
-    background-color: rgba(15, 29, 50, 0.68);
-    border-color: rgba(255, 255, 255, 0.28);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-
-  body.cursor-view .cursor-ring-label {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-/* ==========================================================================
-   TELA DE CARREGAMENTO PERSONALIZADA (~1.5s)
+   PRELOADER CINEMATOGRÁFICO (GSAP)
    ========================================================================== */
 
 .preloader {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background-color: var(--navy);
+  background-color: var(--navy-abyss);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.6s var(--ease-editorial), visibility 0.6s var(--ease-editorial);
-}
-
-.preloader.is-done {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
+  will-change: transform;
 }
 
 .preloader-inner {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
+}
+
+.preloader-counter {
+  font-family: var(--font-mono);
+  font-weight: 300;
+  font-size: 0.78rem;
+  letter-spacing: 0.28em;
+  color: var(--hero-silver);
+  opacity: 0.75;
 }
 
 .preloader-name {
   font-family: var(--font-serif);
   font-weight: 300;
-  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  font-size: clamp(1.4rem, 2.5vw, 2.1rem);
   letter-spacing: 0.42em;
   padding-left: 0.42em;
   color: var(--hero-text);
   opacity: 0;
-  transform: translateY(6px);
-  animation: preloaderFade 0.85s var(--ease-editorial) 0.1s forwards;
 }
 
 .preloader-line {
-  width: 120px;
+  width: 140px;
   height: 1px;
   background-color: var(--hero-silver);
   opacity: 0.55;
   transform: scaleX(0);
   transform-origin: center;
-  animation: preloaderLine 0.9s var(--ease-editorial) 0.35s forwards;
-}
-
-@keyframes preloaderFade {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes preloaderLine {
-  to {
-    transform: scaleX(1);
-  }
 }
 
 /* ==========================================================================
-   MENU SUPERIOR FIXO + LINHA ATIVA DESLIZANTE
+   MENU SUPERIOR FIXO + INDICADOR DESLIZANTE
    ========================================================================== */
 
 .site-header {
@@ -374,7 +232,7 @@ body:not([data-active="inicio"]) .site-header {
   font-weight: 400;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  opacity: 0.64;
+  opacity: 0.62;
   padding: 8px 2px;
   transition: opacity 0.3s ease;
 }
@@ -393,10 +251,6 @@ body:not([data-active="inicio"]) .site-header {
   background-color: currentColor;
   opacity: 0;
   pointer-events: none;
-  transition:
-    transform 0.55s var(--ease-kinetic),
-    width 0.55s var(--ease-kinetic),
-    opacity 0.35s ease;
 }
 
 .nav-dot {
@@ -406,7 +260,7 @@ body:not([data-active="inicio"]) .site-header {
 }
 
 /* ==========================================================================
-   4. BOTÕES PÍLULA MAGNÉTICOS COM HOVER LÍQUIDO EM CORTINA
+   BOTÕES PÍLULA MAGNÉTICOS COM CORTINA LÍQUIDA
    ========================================================================== */
 
 .btn-pill,
@@ -419,10 +273,7 @@ body:not([data-active="inicio"]) .site-header {
   overflow: hidden;
   isolation: isolate;
   will-change: transform;
-  transition:
-    color 0.4s var(--ease-kinetic),
-    border-color 0.4s var(--ease-kinetic),
-    transform 0.45s var(--ease-kinetic);
+  transition: color 0.4s var(--ease-kinetic), border-color 0.4s var(--ease-kinetic);
 }
 
 .btn-pill::before,
@@ -463,12 +314,12 @@ body[data-active="inicio"] .nav-pill {
 }
 
 body[data-active="inicio"] .nav-pill::before {
-  background-color: #F8F7F4;
+  background-color: #F7F6F2;
 }
 
 body[data-active="inicio"] .nav-pill:hover {
   color: var(--navy);
-  border-color: #F8F7F4;
+  border-color: #F7F6F2;
 }
 
 body:not([data-active="inicio"]) .nav-pill {
@@ -490,13 +341,13 @@ body:not([data-active="inicio"]) .nav-pill:hover {
   font-weight: 400;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  padding: 16px 34px;
+  padding: 16px 32px;
 }
 
 .btn-pill--hero {
-  background-color: #F8F7F4;
+  background-color: #F7F6F2;
   color: var(--navy);
-  border: 1px solid #F8F7F4;
+  border: 1px solid #F7F6F2;
 }
 
 .btn-pill--hero::before {
@@ -505,7 +356,7 @@ body:not([data-active="inicio"]) .nav-pill:hover {
 
 .btn-pill--hero:hover {
   color: #FFFFFF;
-  border-color: rgba(255, 255, 255, 0.42);
+  border-color: rgba(255, 255, 255, 0.45);
 }
 
 .btn-pill--solid {
@@ -521,6 +372,21 @@ body:not([data-active="inicio"]) .nav-pill:hover {
 .btn-pill--solid:hover {
   color: var(--pill-fill-text);
   border-color: var(--pill-fill);
+}
+
+.btn-pill--outline {
+  background-color: transparent;
+  color: var(--text);
+  border: 1px solid var(--pill-outline-border);
+}
+
+.btn-pill--outline::before {
+  background-color: var(--pill-outline-fill);
+}
+
+.btn-pill--outline:hover {
+  color: var(--pill-outline-fill-text);
+  border-color: var(--pill-outline-fill);
 }
 
 /* Botão Hamburger Mobile */
@@ -557,7 +423,7 @@ body:not([data-active="inicio"]) .nav-pill:hover {
   position: fixed;
   inset: 0;
   z-index: 95;
-  background-color: var(--navy);
+  background-color: var(--navy-abyss);
   color: var(--hero-text);
   display: flex;
   flex-direction: column;
@@ -601,7 +467,7 @@ body:not([data-active="inicio"]) .nav-pill:hover {
   text-transform: uppercase;
   padding: 13px 30px;
   border-radius: 9999px;
-  background-color: #F8F7F4;
+  background-color: #F7F6F2;
   color: var(--navy);
 }
 
@@ -615,12 +481,13 @@ body:not([data-active="inicio"]) .nav-pill:hover {
 }
 
 /* ==========================================================================
-   3. PALCO PRINCIPAL (100VH) + TRANSIÇÕES CINÉTICAS EM CASCATA
+   PALCO PRINCIPAL (100VW x 100VH SEM SCROLL NO DESKTOP)
    ========================================================================== */
 
 .stage {
   position: relative;
-  width: 100%;
+  z-index: 2;
+  width: 100vw;
   height: 100vh;
   overflow: hidden;
 }
@@ -639,19 +506,13 @@ body:not([data-active="inicio"]) .nav-pill:hover {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition:
-    opacity 0.55s var(--ease-editorial),
-    visibility 0s linear 0.55s;
 }
 
 .screen.is-active {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  z-index: 2;
-  transition:
-    opacity 0.55s var(--ease-editorial),
-    visibility 0s linear 0s;
+  z-index: 3;
 }
 
 .screen-container {
@@ -663,55 +524,8 @@ body:not([data-active="inicio"]) .nav-pill:hover {
   padding: 0 clamp(24px, 5vw, 64px);
 }
 
-/* Máscara Cinética para Textos */
-.reveal-mask {
+.anim-mask {
   overflow: hidden;
-}
-
-.reveal-item {
-  transform: translateY(105%);
-  opacity: 0;
-  transition:
-    transform 0.85s var(--ease-kinetic) var(--delay, 0s),
-    opacity 0.65s var(--ease-kinetic) var(--delay, 0s);
-}
-
-.screen.is-active .reveal-item {
-  transform: translateY(0);
-  opacity: 1;
-}
-
-/* Fade + Deslocamento Sutil para Blocos / Cards */
-.reveal-fade {
-  transform: translateY(22px);
-  opacity: 0;
-  transition:
-    transform 0.8s var(--ease-kinetic) var(--delay, 0s),
-    opacity 0.7s var(--ease-kinetic) var(--delay, 0s);
-}
-
-.screen.is-active .reveal-fade {
-  transform: translateY(0);
-  opacity: 1;
-}
-
-/* Revelação por Clip-Path + Escala Sutil para Imagens */
-.reveal-media {
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 0.95s var(--ease-kinetic) var(--delay, 0s);
-}
-
-.reveal-media img {
-  transform: scale(1.06);
-  transition: transform 1.15s var(--ease-kinetic) var(--delay, 0s);
-}
-
-.screen.is-active .reveal-media {
-  clip-path: inset(0 0 0% 0);
-}
-
-.screen.is-active .reveal-media img {
-  transform: scale(1);
 }
 
 /* ==========================================================================
@@ -725,7 +539,7 @@ body:not([data-active="inicio"]) .nav-pill:hover {
   letter-spacing: 0.26em;
   text-transform: uppercase;
   color: var(--text-muted);
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .eyebrow--light {
@@ -738,7 +552,7 @@ body:not([data-active="inicio"]) .nav-pill:hover {
   font-size: clamp(2.4rem, 4.4vw, 4.15rem);
   line-height: 1.08;
   letter-spacing: 0.03em;
-  margin-bottom: 26px;
+  margin-bottom: 24px;
 }
 
 .display-title--light {
@@ -748,15 +562,15 @@ body:not([data-active="inicio"]) .nav-pill:hover {
 .section-title {
   font-family: var(--font-serif);
   font-weight: 300;
-  font-size: clamp(2rem, 3.3vw, 3.25rem);
+  font-size: clamp(2rem, 3.2vw, 3.2rem);
   line-height: 1.12;
   letter-spacing: 0.04em;
   color: var(--text);
-  margin-bottom: 26px;
+  margin-bottom: 24px;
 }
 
 .lead-text {
-  font-size: clamp(0.95rem, 1.1vw, 1.06rem);
+  font-size: clamp(0.95rem, 1.08vw, 1.05rem);
   line-height: 1.78;
   font-weight: 300;
   max-width: 500px;
@@ -767,7 +581,7 @@ body:not([data-active="inicio"]) .nav-pill:hover {
 }
 
 .body-text {
-  font-size: clamp(0.94rem, 1.02vw, 1.02rem);
+  font-size: clamp(0.93rem, 1.02vw, 1.02rem);
   line-height: 1.82;
   font-weight: 300;
   color: var(--text-muted);
@@ -778,12 +592,18 @@ body:not([data-active="inicio"]) .nav-pill:hover {
   margin-top: 34px;
 }
 
+.action-row--dual {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
 /* ==========================================================================
-   1. TELA INICIAL (CAPA)
+   1. TELA INICIAL (CAPA SOBRE WEBGL)
    ========================================================================== */
 
 .screen--inicio {
-  background-color: var(--navy);
+  background-color: transparent;
   color: var(--hero-text);
 }
 
@@ -801,20 +621,21 @@ body:not([data-active="inicio"]) .nav-pill:hover {
 
 .hero-portrait-frame {
   width: 100%;
-  max-width: 440px;
+  max-width: 430px;
   aspect-ratio: 4 / 5;
   max-height: calc(100vh - var(--header-h) - 88px);
   border-radius: 4px;
   overflow: hidden;
   position: relative;
-  box-shadow: 0 28px 64px rgba(4, 10, 20, 0.38);
+  box-shadow: 0 32px 72px rgba(3, 8, 16, 0.45);
+  will-change: transform;
 }
 
 .hero-portrait-frame::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 74%, rgba(15, 29, 50, 0.32) 100%);
+  background: linear-gradient(180deg, transparent 68%, rgba(7, 16, 30, 0.42) 100%);
   pointer-events: none;
 }
 
@@ -851,13 +672,15 @@ body:not([data-active="inicio"]) .nav-pill:hover {
   background-color: var(--surface);
 }
 
+/* foto-oab.jpg centralizada no rosto/tronco com P&B editorial de alto contraste suave */
 .editorial-photo {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 55%;
-  filter: grayscale(100%) contrast(1.14) brightness(1.02);
-  image-rendering: high-quality;
+  object-position: 50% 24%;
+  transform: scale(1.38);
+  transform-origin: 50% 28%;
+  filter: grayscale(100%) contrast(1.08) brightness(0.98);
 }
 
 .highlights-strip {
@@ -884,7 +707,7 @@ body:not([data-active="inicio"]) .nav-pill:hover {
 }
 
 .highlight-label {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -920,7 +743,6 @@ body:not([data-active="inicio"]) .nav-pill:hover {
 .practice-item {
   padding: clamp(22px, 3.4vh, 38px) clamp(20px, 3.5vw, 48px);
   border-top: 1px solid var(--hairline);
-  transition: opacity 0.35s ease;
 }
 
 .practice-item:nth-child(odd) {
@@ -935,7 +757,7 @@ body:not([data-active="inicio"]) .nav-pill:hover {
 .practice-index {
   display: block;
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   color: var(--text-muted);
   letter-spacing: 0.16em;
   margin-bottom: 12px;
@@ -950,7 +772,7 @@ body:not([data-active="inicio"]) .nav-pill:hover {
   line-height: 1.24;
   color: var(--text);
   margin-bottom: 10px;
-  transition: transform 0.45s var(--ease-kinetic), opacity 0.35s ease;
+  transition: transform 0.45s var(--ease-kinetic);
 }
 
 .practice-desc {
@@ -975,14 +797,14 @@ body:not([data-active="inicio"]) .nav-pill:hover {
 }
 
 /* ==========================================================================
-   4. TELA OBRA + 5. PERSPECTIVA 3D E REFLEXO ESPECULAR
+   4. TELA OBRA (LIVRO 3D INTERATIVO THREE.JS)
    ========================================================================== */
 
 .obra-grid {
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-columns: 1.05fr 0.95fr;
   align-items: center;
-  gap: clamp(40px, 6vw, 96px);
+  gap: clamp(32px, 5vw, 84px);
 }
 
 .obra-showcase {
@@ -991,137 +813,38 @@ body:not([data-active="inicio"]) .nav-pill:hover {
   align-items: center;
 }
 
-.book-stage {
-  display: inline-block;
-  perspective: 1100px;
-  padding: 16px;
-}
-
-.tilt-card {
-  position: relative;
-  transform-style: preserve-3d;
-  will-change: transform;
-  transition: transform 0.55s var(--ease-kinetic), box-shadow 0.55s var(--ease-kinetic);
-}
-
-.specular-glare {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 4;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  background: radial-gradient(
-    320px circle at var(--glare-x, 50%) var(--glare-y, 50%),
-    rgba(255, 255, 255, 0.16),
-    transparent 62%
-  );
-}
-
-.tilt-card.is-tilting .specular-glare {
-  opacity: 1;
-}
-
-.book-mockup {
-  width: clamp(248px, 23vw, 316px);
-  aspect-ratio: 2 / 3;
-  background: linear-gradient(135deg, #16263E 0%, #0F1D32 52%, #091322 100%);
-  border-radius: 2px 6px 6px 2px;
-  color: #F4F3EF;
-  padding: 36px 32px 32px 46px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  box-shadow:
-    -14px 20px 38px rgba(8, 14, 24, 0.28),
-    -4px 6px 12px rgba(8, 14, 24, 0.18),
-    inset 1px 0 0 rgba(255, 255, 255, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transform: rotateY(-6deg) rotateX(2deg);
-}
-
-.book-spine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 18px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0%, rgba(0, 0, 0, 0.26) 65%, transparent 100%);
-  border-radius: 2px 0 0 2px;
-  pointer-events: none;
-}
-
-.book-crease {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 20px;
-  width: 2px;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.32), rgba(255, 255, 255, 0.08));
-  pointer-events: none;
-}
-
-.book-cover-content {
-  position: relative;
-  z-index: 2;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  text-align: center;
-}
-
-.book-author {
-  font-family: var(--font-sans);
-  font-size: 0.66rem;
-  font-weight: 400;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  line-height: 1.5;
-  color: rgba(244, 243, 239, 0.72);
-}
-
-.book-title-group {
+.book-3d-wrapper {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
+  width: 100%;
+  max-width: 460px;
 }
 
-.book-rule {
-  width: 34px;
-  height: 1px;
-  background-color: rgba(244, 243, 239, 0.32);
+#book-3d-canvas {
+  width: 100%;
+  height: clamp(340px, 56vh, 520px);
+  display: block;
+  cursor: grab;
+  touch-action: none;
 }
 
-.book-title {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(1.35rem, 1.8vw, 1.75rem);
-  line-height: 1.2;
-  letter-spacing: 0.08em;
-  color: #FFFFFF;
+#book-3d-canvas:active {
+  cursor: grabbing;
 }
 
-.book-subtitle {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 300;
-  font-size: clamp(1rem, 1.25vw, 1.2rem);
-  color: rgba(244, 243, 239, 0.84);
-}
-
-.book-publisher {
-  font-family: var(--font-sans);
-  font-size: 0.64rem;
-  letter-spacing: 0.24em;
+.book-3d-hint {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(244, 243, 239, 0.56);
+  color: var(--text-muted);
+  opacity: 0.68;
 }
 
 /* ==========================================================================
-   5. TELA MÍDIA
+   5. TELA MÍDIA (CAPAS 3D GSAP + IMPRENSA)
    ========================================================================== */
 
 .midia-wrap {
@@ -1162,18 +885,42 @@ body:not([data-active="inicio"]) .nav-pill:hover {
 }
 
 .magazine-frame {
+  position: relative;
   height: clamp(220px, 40vh, 370px);
   aspect-ratio: 4 / 5;
   overflow: hidden;
   border-radius: 3px;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.14);
   background-color: var(--surface);
+  transform-style: preserve-3d;
+  will-change: transform;
 }
 
 @media (prefers-color-scheme: dark) {
   .magazine-frame {
-    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 22px 52px rgba(0, 0, 0, 0.5);
   }
+}
+
+.specular-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: linear-gradient(
+    125deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.18) 50%,
+    transparent 80%
+  );
+  background-size: 200% 200%;
+  background-position: var(--glare-x, 50%) var(--glare-y, 50%);
+}
+
+.magazine-frame.is-tilting .specular-glare {
+  opacity: 1;
 }
 
 .magazine-cover {
@@ -1199,10 +946,9 @@ body:not([data-active="inicio"]) .nav-pill:hover {
   color: var(--text);
 }
 
-/* Destaque Editorial Abaixo das Revistas */
 .midia-highlight {
   width: 100%;
-  max-width: 760px;
+  max-width: 780px;
   margin-top: clamp(20px, 3.2vh, 32px);
   padding-top: clamp(16px, 2.4vh, 24px);
   border-top: 1px solid var(--hairline);
@@ -1281,30 +1027,20 @@ body:not([data-active="inicio"]) .nav-pill:hover {
   border-color: var(--pill-fill);
 }
 
-.btn-pill--whatsapp-outline {
-  background-color: transparent;
-  color: var(--text);
-  border: 1px solid var(--pill-outline-border);
+.plantao-actions .btn-pill--outline {
   padding: 18px 36px;
   font-size: 0.78rem;
   letter-spacing: 0.14em;
 }
 
-.btn-pill--whatsapp-outline::before {
-  background-color: var(--pill-outline-fill);
-}
-
-.btn-pill--whatsapp-outline:hover {
-  color: var(--pill-outline-fill-text);
-  border-color: var(--pill-outline-fill);
-}
-
 .plantao-meta {
   margin-top: 56px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
-  font-size: 0.78rem;
+  justify-content: center;
+  gap: 12px;
+  font-size: 0.76rem;
   letter-spacing: 0.18em;
   color: var(--text-muted);
 }
@@ -1326,7 +1062,7 @@ body:not([data-active="inicio"]) .nav-pill:hover {
 }
 
 /* ==========================================================================
-   6. CONTADOR MINIMALISTA DE SEÇÃO (DESKTOP)
+   INDICADOR DISCRETO DE NAVEGAÇÃO (CLICÁVEL NO DESKTOP)
    ========================================================================== */
 
 .screen-counter {
@@ -1338,12 +1074,16 @@ body:not([data-active="inicio"]) .nav-pill:hover {
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 300;
   letter-spacing: 0.16em;
-  opacity: 0.55;
-  pointer-events: none;
-  transition: color 0.45s var(--ease-editorial);
+  opacity: 0.6;
+  padding: 6px 4px;
+  transition: color 0.45s var(--ease-editorial), opacity 0.3s ease;
+}
+
+.screen-counter:hover {
+  opacity: 1;
 }
 
 body[data-active="inicio"] .screen-counter {
@@ -1357,22 +1097,16 @@ body:not([data-active="inicio"]) .screen-counter {
 .counter-window {
   display: inline-block;
   overflow: hidden;
-  height: 1.2em;
-  line-height: 1.2em;
+  height: 1.25em;
+  line-height: 1.25em;
 }
 
 .counter-current {
   display: inline-block;
-  transition: transform 0.35s var(--ease-kinetic), opacity 0.25s ease;
-}
-
-.counter-current.is-changing {
-  transform: translateY(-100%);
-  opacity: 0;
 }
 
 /* ==========================================================================
-   RESPONSIVIDADE (MOBILE E TABLET — 100DVH)
+   RESPONSIVIDADE (MOBILE < 900PX)
    ========================================================================== */
 
 @media (max-width: 899px) {
@@ -1390,6 +1124,7 @@ body:not([data-active="inicio"]) .screen-counter {
   }
 
   .stage {
+    width: 100%;
     height: 100dvh;
     overflow: hidden;
   }
@@ -1438,8 +1173,12 @@ body:not([data-active="inicio"]) .screen-counter {
     margin-top: 18px;
   }
 
+  .action-row--dual {
+    justify-content: center;
+  }
+
   .btn-pill {
-    padding: 13px 26px;
+    padding: 13px 24px;
     font-size: 0.68rem;
   }
 
@@ -1547,7 +1286,7 @@ body:not([data-active="inicio"]) .screen-counter {
   /* 4. Obra Mobile */
   .obra-grid {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 14px;
     text-align: center;
   }
 
@@ -1561,34 +1300,8 @@ body:not([data-active="inicio"]) .screen-counter {
     order: -1;
   }
 
-  .book-stage {
-    padding: 4px;
-  }
-
-  .book-mockup {
-    width: min(170px, 42vw);
-    padding: 18px 14px 16px 24px;
-    transform: rotateY(-5deg) rotateX(1deg);
-  }
-
-  .book-author {
-    font-size: 0.48rem;
-  }
-
-  .book-title-group {
-    gap: 8px;
-  }
-
-  .book-title {
-    font-size: 0.94rem;
-  }
-
-  .book-subtitle {
-    font-size: 0.76rem;
-  }
-
-  .book-publisher {
-    font-size: 0.48rem;
+  #book-3d-canvas {
+    height: 230px;
   }
 
   /* 5. Mídia Mobile */
@@ -1638,7 +1351,7 @@ body:not([data-active="inicio"]) .screen-counter {
   }
 
   .btn-pill--whatsapp,
-  .btn-pill--whatsapp-outline {
+  .plantao-actions .btn-pill--outline {
     width: 100%;
     padding: 15px 24px;
     font-size: 0.74rem;
@@ -1646,19 +1359,6 @@ body:not([data-active="inicio"]) .screen-counter {
 
   .plantao-meta {
     margin-top: 30px;
-    font-size: 0.72rem;
-  }
-}
-
-/* Respeito a preferência de movimento reduzido */
-@media (prefers-reduced-motion: reduce) {
-  .reveal-item,
-  .reveal-fade,
-  .reveal-media,
-  .reveal-media img {
-    transition: none !important;
-    transform: none !important;
-    opacity: 1 !important;
-    clip-path: none !important;
+    font-size: 0.7rem;
   }
 }
