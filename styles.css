@@ -580,7 +580,7 @@ img {
   height: 100%;
   object-fit: cover;
   object-position: 50% 38%;
-  filter: saturate(0.25) contrast(1.08) brightness(0.98);
+  filter: saturate(0.92);
 }
 
 .equipe-caption {
@@ -1577,24 +1577,38 @@ body:not([data-active="inicio"]) #mc-mobile-orb {
   }
 }
 
-.mc-orb-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 4px);
-  gap: 5px;
-  transition: transform 0.35s ease;
+.mc-orb-label::before {
+  content: 'MENU';
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
 }
 
-.mc-orb-grid i {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
+#mc-mobile-orb.is-open .mc-orb-label::before {
+  content: 'FECHAR';
+}
+
+.mc-orb-lines {
+  position: relative;
+  width: 18px;
+  height: 12px;
+}
+
+.mc-orb-lines i {
+  position: absolute;
+  right: 0;
+  height: 1.5px;
+  border-radius: 2px;
   background: currentColor;
-  display: block;
+  transition: top 0.3s ease, width 0.3s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-#mc-mobile-orb.is-open .mc-orb-grid {
-  transform: rotate(45deg);
-}
+.mc-orb-lines i:first-child { top: 2px; width: 18px; }
+.mc-orb-lines i:last-child { top: 8.5px; width: 11px; }
+
+#mc-mobile-orb.is-open .mc-orb-lines i { top: 5px; width: 18px; }
+#mc-mobile-orb.is-open .mc-orb-lines i:first-child { transform: rotate(45deg); }
+#mc-mobile-orb.is-open .mc-orb-lines i:last-child { transform: rotate(-45deg); }
 
 #mc-orb-backdrop {
   position: fixed;
@@ -1782,6 +1796,17 @@ body:not([data-active="inicio"]) #mc-mobile-orb {
     font-size: 0.62rem;
     letter-spacing: 0.22em;
     padding-left: 0.22em;
+  }
+}
+
+/* Botao de menu em pilula (mobile) */
+@media (max-width: 900px) {
+  #mc-header #mc-mobile-orb {
+    width: auto;
+    height: 40px;
+    gap: 10px;
+    padding: 0 14px 0 16px;
+    border-radius: 9999px;
   }
 }
 
