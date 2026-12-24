@@ -998,7 +998,6 @@
     let seenIntro = false;
     try {
       seenIntro = sessionStorage.getItem('mc_intro_seen') === '1';
-      sessionStorage.setItem('mc_intro_seen', '1');
     } catch (_) {}
 
     // Respeita prefers-reduced-motion: fade rápido de 0.4s sem cena 3D
@@ -1178,6 +1177,7 @@
         isAlive = false;
         if (rafId) cancelAnimationFrame(rafId);
         window.removeEventListener('resize', onResize);
+        try { sessionStorage.setItem('mc_intro_seen', '1'); } catch (_) {}
         geometry.dispose();
         material.dispose();
         renderer.dispose();
@@ -1186,9 +1186,16 @@
     });
 
     // Toque, clique ou tecla pulam a abertura (acelera a timeline até o fim)
-    const skipIntro = () => tl.timeScale(8);
+    const skipIntro = () => {
+      tl.timeScale(8);
+      window.removeEventListener('keydown', skipOnKey);
+    };
+    const skipOnKey = (e) => {
+      if (['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(e.key)) return;
+      skipIntro();
+    };
     preloader.addEventListener('pointerdown', skipIntro, { once: true });
-    window.addEventListener('keydown', skipIntro, { once: true });
+    window.addEventListener('keydown', skipOnKey);
 
     // Rede de segurança: se algo travar, a abertura nunca prende o site
     setTimeout(() => {
@@ -1367,6 +1374,7 @@
     ? (HASH_ALIASES[initialHash] || initialHash)
     : 'inicio';
 
+  if (initialHash === 'inicio') history.replaceState(null, '', window.location.pathname + window.location.search);
   navigateTo(initialId, false, true);
   runPreloader(initialId);
 })();

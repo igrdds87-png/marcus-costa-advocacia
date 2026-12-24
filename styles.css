@@ -752,13 +752,15 @@ img {
   transition: color 0.35s ease;
 }
 
-.practice-item:hover .practice-index {
-  opacity: 1;
-  transform: translateX(4px);
-}
+@media (hover: hover) {
+  .practice-item:hover .practice-index {
+    opacity: 1;
+    transform: translateX(4px);
+  }
 
-.practice-item:hover .practice-title {
-  transform: translateX(6px);
+  .practice-item:hover .practice-title {
+    transform: translateX(6px);
+  }
 }
 
 .practice-item:hover .practice-desc {
@@ -1846,6 +1848,12 @@ body:not([data-active="inicio"]) #mc-mobile-orb {
 
 @keyframes skipHintIn { to { opacity: 1; } }
 
+.preloader-skip .skip-click { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .preloader-skip .skip-touch { display: none; }
+  .preloader-skip .skip-click { display: inline; }
+}
+
 /* Alvos de toque de 44px em telas de toque */
 @media (pointer: coarse) {
   .btn-pill,
@@ -1865,12 +1873,14 @@ body:not([data-active="inicio"]) #mc-mobile-orb {
 
 /* Desktop com pouca altura (janela baixa, zoom alto): a tela rola por dentro */
 @media (min-width: 900px) and (max-height: 620px) {
-  .screen { overflow-y: auto; }
+  .screen { overflow-y: auto; padding-bottom: 76px; }
+  .screen-counter { background: var(--bg); padding: 6px 12px; border-radius: 999px; }
 }
 
 /* Celular deitado */
 @media (max-height: 500px) and (orientation: landscape) {
   #book-3d-canvas { height: clamp(200px, 56vh, 520px); }
+  .screen img { object-position: center 18%; }
   .screen { padding-top: calc(var(--header-h) + 8px); }
 }
 
@@ -1902,4 +1912,12 @@ body:not([data-active="inicio"]) #mc-mobile-orb {
     background: #fff !important;
     color: #000 !important;
   }
+  .screen * { color: #000 !important; text-shadow: none !important; }
+  .screen:last-of-type { break-after: auto; }
+  html, body { background: #fff !important; }
+}
+
+@media (max-width: 480px) {
+  .plantao-actions .btn-label .sep { display: none; }
+  .plantao-actions .btn-label .nowrap { display: block; margin-top: 2px; }
 }
