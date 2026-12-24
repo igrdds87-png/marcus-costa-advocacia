@@ -83,8 +83,8 @@ button, a {
 }
 
 button:focus-visible, a:focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: 4px;
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
 
 img {
@@ -304,6 +304,7 @@ img {
   padding-top: var(--header-h);
   display: flex;
   align-items: center;
+  align-items: safe center;
   justify-content: center;
   background-color: var(--bg);
   color: var(--text);
@@ -311,7 +312,7 @@ img {
   visibility: hidden;
   pointer-events: none;
   overflow: hidden;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 
 .screen.is-active {
@@ -588,7 +589,6 @@ img {
   font-weight: 300;
   letter-spacing: 0.1em;
   color: var(--text-muted);
-  opacity: 0.55;
   margin-top: 12px;
 }
 
@@ -731,7 +731,6 @@ img {
   color: var(--text-muted);
   letter-spacing: 0.16em;
   margin-bottom: 12px;
-  opacity: 0.65;
   transition: opacity 0.35s ease, transform 0.45s var(--ease-kinetic);
 }
 
@@ -797,7 +796,7 @@ img {
   height: clamp(340px, 56vh, 520px);
   display: block;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 #book-3d-canvas:active {
@@ -810,7 +809,6 @@ img {
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--text-muted);
-  opacity: 0.68;
 }
 
 /* ==========================================================================
@@ -1116,6 +1114,7 @@ body:not([data-active="inicio"]) .screen-counter {
   .screen--inicio,
   .screen--contato {
     align-items: center;
+    align-items: safe center;
   }
 
   .screen-container {
@@ -1701,7 +1700,7 @@ body:not([data-active="inicio"]) #mc-mobile-orb {
   text-transform: uppercase;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 899px) {
   #mc-header {
     position: fixed !important;
     top: 0;
@@ -1800,7 +1799,7 @@ body:not([data-active="inicio"]) #mc-mobile-orb {
 }
 
 /* Botao de menu em pilula (mobile) */
-@media (max-width: 900px) {
+@media (max-width: 899px) {
   #mc-header #mc-mobile-orb {
     width: auto;
     height: 40px;
@@ -1810,7 +1809,7 @@ body:not([data-active="inicio"]) #mc-mobile-orb {
   }
 }
 
-@media (min-width: 901px) {
+@media (min-width: 900px) {
   #mc-desktop-nav {
     display: flex !important;
   }
@@ -1819,5 +1818,88 @@ body:not([data-active="inicio"]) #mc-mobile-orb {
   #mc-mobile-drawer,
   #mc-orb-backdrop {
     display: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   AJUSTES v11: acessibilidade, telas baixas, toque, impressão
+   ========================================================================== */
+
+.nowrap { white-space: nowrap; }
+
+.preloader-skip {
+  position: absolute;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 3;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(233, 228, 216, 0.6);
+  opacity: 0;
+  animation: skipHintIn 0.6s ease 1.2s forwards;
+  pointer-events: none;
+}
+
+@keyframes skipHintIn { to { opacity: 1; } }
+
+/* Alvos de toque de 44px em telas de toque */
+@media (pointer: coarse) {
+  .btn-pill,
+  #mc-mobile-orb { min-height: 44px; }
+
+  #mc-brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .meta-link {
+    display: inline-block;
+    padding: 14px 0;
+  }
+}
+
+/* Desktop com pouca altura (janela baixa, zoom alto): a tela rola por dentro */
+@media (min-width: 900px) and (max-height: 620px) {
+  .screen { overflow-y: auto; }
+}
+
+/* Celular deitado */
+@media (max-height: 500px) and (orientation: landscape) {
+  #book-3d-canvas { height: clamp(200px, 56vh, 520px); }
+  .screen { padding-top: calc(var(--header-h) + 8px); }
+}
+
+/* Movimento reduzido: sem animações decorativas */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Impressão: todas as seções em sequência, sem efeitos */
+@media print {
+  html, body { overflow: visible !important; height: auto !important; width: auto !important; }
+  #webgl-bg, .film-grain, #intro-preloader, #mc-header, #mc-mobile-drawer, #mc-orb-backdrop, #screen-counter { display: none !important; }
+  .stage { height: auto; overflow: visible; }
+  .screen {
+    position: static !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    filter: none !important;
+    height: auto !important;
+    min-height: 0;
+    padding: 24px 0;
+    overflow: visible !important;
+    break-after: page;
+    background: #fff !important;
+    color: #000 !important;
   }
 }

@@ -28,6 +28,9 @@
 
   let currentScreenId = 'inicio';
   let isTransitioning = false;
+  let pendingNav = null;
+  let counterTarget = '';
+  const BASE_TITLE = document.title;
   let isOrbOpen = false;
   let webglBgController = null;
   let book3DController = null;
@@ -47,7 +50,7 @@
       return null;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 768 ? 1 : 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight);
 
     const scene = new THREE.Scene();
@@ -183,7 +186,7 @@
     });
 
     window.addEventListener('resize', () => {
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 768 ? 1 : 1.5));
       renderer.setSize(window.innerWidth, window.innerHeight);
       uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
     });
@@ -441,7 +444,7 @@
       prevY = e.clientY;
 
       targetRotY += dx * 0.011;
-      targetRotX += dy * 0.008;
+      if (e.pointerType !== 'touch') targetRotX += dy * 0.008;
       targetRotX = Math.max(-0.75, Math.min(0.75, targetRotX));
     }
 
@@ -489,12 +492,17 @@
 
     return {
       setActive(active) {
+        if (active && isActive) {
+          resize();
+          return;
+        }
         isActive = active;
         if (active) {
           resize();
           renderLoop();
         } else if (rafId) {
           cancelAnimationFrame(rafId);
+          rafId = null;
         }
       }
     };
@@ -538,9 +546,11 @@
     if (!counterCurrent) return;
     const index = VALID_SCREENS.indexOf(targetId);
     const formatted = String(index + 1).padStart(2, '0');
-    if (counterCurrent.textContent === formatted) return;
+    if (counterTarget === formatted) return;
+    counterTarget = formatted;
 
     if (hasGSAP && !prefersReducedMotion) {
+      gsap.killTweensOf(counterCurrent);
       gsap.to(counterCurrent, {
         yPercent: -100,
         opacity: 0,
@@ -617,6 +627,8 @@
     isOrbOpen = open;
     orbMenuBtn.classList.toggle('is-open', open);
     orbMenuBtn.setAttribute('aria-expanded', String(open));
+    orbMenuBtn.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+    if (open && orbLinks[0]) setTimeout(() => { if (isOrbOpen) orbLinks[0].focus({ preventScroll: true }); }, 140);
     orbPanel.setAttribute('aria-hidden', String(!open));
     orbBackdrop.setAttribute('aria-hidden', String(!open));
 
@@ -654,11 +666,30 @@
     }
   }
 
+  // Tela "de verdade" para o próximo passo: considera um destino já na fila
+  function effectiveScreenId() {
+    if (!pendingNav) return currentScreenId;
+    const mapped = HASH_ALIASES[pendingNav[0]] || pendingNav[0];
+    return VALID_SCREENS.includes(mapped) ? mapped : 'inicio';
+  }
+
   function navigateTo(rawId, updateHash = true, instant = false) {
     const mapped = HASH_ALIASES[rawId] || rawId;
     const targetId = VALID_SCREENS.includes(mapped) ? mapped : 'inicio';
 
+    if (!VALID_SCREENS.includes(mapped) && !updateHash && window.location.hash) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+
     if (targetId === currentScreenId && !instant) {
+      pendingNav = null;
+      setOrbState(false);
+      return;
+    }
+
+    // Transição em andamento: guarda só o último destino e executa quando terminar
+    if (isTransitioning && !instant) {
+      pendingNav = [rawId, updateHash];
       setOrbState(false);
       return;
     }
@@ -671,11 +702,23 @@
     body.setAttribute('data-active', targetId);
 
     islandLinks.forEach((link) => {
-      link.classList.toggle('is-current', link.dataset.section === targetId);
+      const on = link.dataset.section === targetId;
+      link.classList.toggle('is-current', on);
+      if (on) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
     });
     orbLinks.forEach((link) => {
-      link.classList.toggle('is-current', link.dataset.section === targetId);
+      const on = link.dataset.section === targetId;
+      link.classList.toggle('is-current', on);
+      if (on) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
     });
+
+    const label = nextScreen.getAttribute('aria-label');
+    if (label) {
+      document.title = targetId === 'inicio' ? BASE_TITLE : `${label} | ${BASE_TITLE}`;
+      if (!instant && srAnnouncer) srAnnouncer.textContent = label;
+    }
 
     updateNavIndicator(targetId);
     updateCounter(targetId);
@@ -699,9 +742,8 @@
         if (hasGSAP) {
           gsap.set(s, {
             autoAlpha: active ? 1 : 0,
-            scale: 1,
-            filter: 'blur(0px)',
-            pointerEvents: active ? 'auto' : 'none'
+            pointerEvents: active ? 'auto' : 'none',
+            clearProps: 'scale,filter'
           });
         }
       });
@@ -710,7 +752,6 @@
       return;
     }
 
-    if (isTransitioning) return;
     isTransitioning = true;
 
     gsap.killTweensOf([prevScreen, nextScreen]);
@@ -723,9 +764,19 @@
     // Transição Cinematográfica de "Profundidade de Lente" (Zero Flicker)
     const tl = gsap.timeline({
       onComplete: () => {
-        prevScreen.classList.remove('is-active');
-        gsap.set(prevScreen, { scale: 1, filter: 'blur(0px)' });
+        // Garante que só a tela de destino fique visível, aconteça o que acontecer
+        Object.values(screensMap).forEach((s) => {
+          if (s === nextScreen) return;
+          s.classList.remove('is-active');
+          gsap.set(s, { autoAlpha: 0, pointerEvents: 'none', clearProps: 'scale,filter' });
+        });
+        gsap.set(nextScreen, { clearProps: 'scale,filter' });
         isTransitioning = false;
+        if (pendingNav) {
+          const [nextId, nextHash] = pendingNav;
+          pendingNav = null;
+          navigateTo(nextId, nextHash);
+        }
       }
     });
 
@@ -939,12 +990,19 @@
     const subEl = document.getElementById('preloader-sub');
 
     if (!preloader) {
-      animateScreenIn(screensMap[initialScreenId]);
+      animateScreenIn(screensMap[currentScreenId]);
       return;
     }
 
+    // A abertura completa só aparece na primeira visita da sessão; depois, só um fade rápido
+    let seenIntro = false;
+    try {
+      seenIntro = sessionStorage.getItem('mc_intro_seen') === '1';
+      sessionStorage.setItem('mc_intro_seen', '1');
+    } catch (_) {}
+
     // Respeita prefers-reduced-motion: fade rápido de 0.4s sem cena 3D
-    if (prefersReducedMotion || !hasGSAP || !hasTHREE || !canvas) {
+    if (prefersReducedMotion || seenIntro || !hasGSAP || !hasTHREE || !canvas) {
       if (hasGSAP) {
         gsap.to(preloader, {
           opacity: 0,
@@ -952,12 +1010,12 @@
           ease: 'power2.out',
           onComplete: () => {
             preloader.remove();
-            animateScreenIn(screensMap[initialScreenId]);
+            animateScreenIn(screensMap[currentScreenId]);
           }
         });
       } else {
         preloader.remove();
-        animateScreenIn(screensMap[initialScreenId]);
+        animateScreenIn(screensMap[currentScreenId]);
       }
       return;
     }
@@ -967,7 +1025,7 @@
       renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
     } catch (e) {
       preloader.remove();
-      animateScreenIn(screensMap[initialScreenId]);
+      animateScreenIn(screensMap[currentScreenId]);
       return;
     }
 
@@ -1127,6 +1185,18 @@
       }
     });
 
+    // Toque, clique ou tecla pulam a abertura (acelera a timeline até o fim)
+    const skipIntro = () => tl.timeScale(8);
+    preloader.addEventListener('pointerdown', skipIntro, { once: true });
+    window.addEventListener('keydown', skipIntro, { once: true });
+
+    // Rede de segurança: se algo travar, a abertura nunca prende o site
+    setTimeout(() => {
+      if (!preloader.isConnected) return;
+      tl.progress(1);
+      if (preloader.isConnected) preloader.remove();
+    }, 9000);
+
     // Fase 1 (0.0s - 1.9s): Convergência magnética lenta e com peso formando o "M"
     tl.to(
       uniforms.uMorph,
@@ -1207,7 +1277,7 @@
           duration: 0.65,
           ease: 'power2.inOut',
           onStart: () => {
-            animateScreenIn(screensMap[initialScreenId]);
+            animateScreenIn(screensMap[currentScreenId]);
           }
         },
         3.55
@@ -1230,7 +1300,7 @@
 
   if (counterBtn) {
     counterBtn.addEventListener('click', () => {
-      const nextIndex = (VALID_SCREENS.indexOf(currentScreenId) + 1) % VALID_SCREENS.length;
+      const nextIndex = (VALID_SCREENS.indexOf(effectiveScreenId()) + 1) % VALID_SCREENS.length;
       navigateTo(VALID_SCREENS[nextIndex], true);
     });
   }
@@ -1250,12 +1320,13 @@
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && isOrbOpen) {
       setOrbState(false);
+      if (orbMenuBtn) orbMenuBtn.focus({ preventScroll: true });
       return;
     }
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (isOrbOpen) return;
 
-    const currentIndex = VALID_SCREENS.indexOf(currentScreenId);
+    const currentIndex = VALID_SCREENS.indexOf(effectiveScreenId());
     if (event.key === 'ArrowRight') {
       navigateTo(VALID_SCREENS[(currentIndex + 1) % VALID_SCREENS.length], true);
     } else if (event.key === 'ArrowLeft') {
@@ -1269,6 +1340,22 @@
   });
 
   window.addEventListener('resize', () => updateNavIndicator(currentScreenId));
+
+  // Anunciador para leitores de tela e economia de bateria com a aba escondida
+  const srAnnouncer = document.createElement('div');
+  srAnnouncer.setAttribute('aria-live', 'polite');
+  srAnnouncer.setAttribute('role', 'status');
+  srAnnouncer.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
+  document.body.appendChild(srAnnouncer);
+
+  const counterTotal = document.querySelector('.counter-total');
+  if (counterTotal) counterTotal.textContent = String(VALID_SCREENS.length).padStart(2, '0');
+
+  document.addEventListener('visibilitychange', () => {
+    const visible = !document.hidden;
+    if (webglBgController) webglBgController.setActive(visible && currentScreenId === 'inicio');
+    if (book3DController) book3DController.setActive(visible && currentScreenId === 'obra');
+  });
 
   // Boot
   webglBgController = initWebGLBackground();

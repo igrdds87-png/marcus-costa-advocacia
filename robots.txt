@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://igrdds87-png.github.io/marcus-costa-advocacia/sitemap.xml
